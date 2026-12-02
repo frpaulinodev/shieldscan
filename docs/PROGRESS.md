@@ -19,3 +19,14 @@
 1. Migración goose con las 8 tablas, índices y borrado en cascada.
 2. Store con hash de IP salado y job de limpieza (`Cleanup`) de 7/30 días; falta cablear el job en `cmd/api`.
 3. Tests escritos pero NO ejecutados (sin Go/Postgres); ver `docs/PENDIENTE-DUENO.md`.
+
+## Fase 3 — Seguridad
+- [x] SSRF: validación de IP y puerto (80/443) dentro de `net.Dialer.Control`, máx. 5 redirecciones, rangos CGNAT/link-local/IPv6 privadas, sin proxy; tests (localhost, 127.0.0.1, 10.x, [::1], DNS→IP privada, redirect→IP privada)
+- [x] Límite por IP con token bucket y `Retry-After` (429); API keys `ss_live_` con SHA-256; cookie de sesión HttpOnly/Secure/Lax; CSRF; bloqueo tras 5 fallos
+- [x] Cabeceras de seguridad propias, CORS sin `*` en producción, `SECURITY.md`, `/.well-known/security.txt`, CI con gosec/govulncheck/flutter analyze
+- [ ] Pendiente: argon2id (requiere `golang.org/x/crypto`), límite en BD/Redis, rutas de login/registro, y ejecutar tests (Go no instalado)
+
+**Resumen:**
+1. SSRF cerrado en el dial (anti DNS-rebinding), redirecciones y puertos validados, con tests de tabla.
+2. Auth base (API keys hash, sesión, CSRF, lockout), rate limit con Retry-After, cabeceras/CORS estrictos, SECURITY.md + security.txt + CI.
+3. NO ejecutado (Go no instalado); faltan argon2id y límites en BD: ver `docs/PENDIENTE-DUENO.md`.
