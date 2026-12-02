@@ -12,3 +12,10 @@
 - Mover el token bucket de memoria a BD/Redis (hoy en `httpapi.limiter`); límite por usuario.
 - Reemplazar `security@shieldscan.example` y el dominio en `SECURITY.md` y `security.txt`; ajustar `Expires`.
 - Fijar `APP_ENV=production` y `ALLOW_ORIGIN` en el despliegue. Autoescaneo "nota A": verificar al desplegar.
+
+## Verificación (Fases 1–3)
+- Resuelto: Go y make instalados; compilación, `go vet`, `gofmt` y `go test ./...` pasan.
+- Instalar un compilador C (gcc, p. ej. MSYS2 `mingw-w64-ucrt-x86_64-gcc`) para que `go test -race` funcione (`make test` lo usa); sin cgo falla con "-race requires cgo".
+- Instalar Flutter y ponerlo en el PATH: `flutter test` y `flutter analyze` (parte de `make test`/`make lint`) siguen sin ejecutarse.
+- Instalar `gosec` y `govulncheck` (`go install ...@latest`) para correrlos en local; solo corren en CI por ahora.
+- Los puntos de la Fase 3 sobre "no compilado" quedan resueltos; siguen abiertos argon2id, token bucket en BD/Redis y rutas de login/registro.

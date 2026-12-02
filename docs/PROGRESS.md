@@ -30,3 +30,9 @@
 1. SSRF cerrado en el dial (anti DNS-rebinding), redirecciones y puertos validados, con tests de tabla.
 2. Auth base (API keys hash, sesión, CSRF, lockout), rate limit con Retry-After, cabeceras/CORS estrictos, SECURITY.md + security.txt + CI.
 3. NO ejecutado (Go no instalado); faltan argon2id y límites en BD: ver `docs/PENDIENTE-DUENO.md`.
+
+## Verificación Fases 1–3 (go mod tidy / test / lint)
+- [x] `go mod tidy` (pgx v5 agregado; goose se usa como CLI, no como dependencia del código)
+- [x] `go vet ./...`, `gofmt -l .` y `go test ./...` pasan en `backend/` (auth, config, httpapi, scanner, store)
+- [x] fix: `server.go` no compilaba (cadena multilínea en `security.txt`); `tlsFindings` marcaba "vence en 0 días" un certificado ya vencido por truncar a días
+- [ ] `go test -race` y `flutter test/analyze`: no se pudieron ejecutar (sin gcc/cgo ni Flutter en el PATH), ver `docs/PENDIENTE-DUENO.md`
