@@ -35,6 +35,16 @@ var guideByID = map[string]guide{
 	}, "https://developer.mozilla.org/docs/Web/Security/Transport_Layer_Security"},
 	"csp-unsafe-inline": {hdrGuides("Content-Security-Policy", "script-src 'self' 'nonce-<aleatorio>'"), docsMDN + "Content-Security-Policy/script-src"},
 	"csp-wildcard":      {hdrGuides("Content-Security-Policy", "default-src 'self' https://cdn.tudominio.com"), docsMDN + "Content-Security-Policy"},
+	"tls":               {certGuides, docsTLS},
+	"cert":              {certGuides, docsTLS},
+	"chain":             {certGuides, docsTLS},
+	"tlsver": {certGuide(
+		"ssl_protocols TLSv1.2 TLSv1.3;",
+		"SSLProtocol -all +TLSv1.2 +TLSv1.3",
+		"SSL/TLS > Edge Certificates > Minimum TLS Version: 1.2",
+		"Vercel solo sirve TLS 1.2 o superior; no requiere cambios.",
+		"Pide a tu hosting desactivar TLS 1.0/1.1 (o hazlo en el panel del servidor).",
+	), "https://developer.mozilla.org/docs/Web/Security/Transport_Layer_Security"},
 	"securitytxt": {map[string]string{
 		"nginx":      `location = /.well-known/security.txt { alias /var/www/security.txt; }`,
 		"apache":     "Coloca el archivo en /.well-known/security.txt de tu DocumentRoot.",
@@ -43,6 +53,20 @@ var guideByID = map[string]guide{
 		"wordpress":  "Sube security.txt a /.well-known/ con FTP o el plugin 'security.txt'.",
 	}, "https://securitytxt.org/"},
 }
+
+func certGuide(nginx, apache, cf, vercel, wp string) map[string]string {
+	return map[string]string{"nginx": nginx, "apache": apache, "cloudflare": cf, "vercel": vercel, "wordpress": wp}
+}
+
+var certGuides = certGuide(
+	"sudo certbot --nginx -d tudominio.com && sudo certbot renew --dry-run",
+	"sudo certbot --apache -d tudominio.com && sudo certbot renew --dry-run",
+	"SSL/TLS > Overview: modo 'Full (strict)'; Cloudflare renueva el certificado de borde solo.",
+	"Vercel emite y renueva el certificado solo; revisa Settings > Domains.",
+	"Pide a tu hosting activar Let's Encrypt (cPanel > SSL/TLS Status > Run AutoSSL).",
+)
+
+const docsTLS = "https://letsencrypt.org/docs/"
 
 var cookieGuide = hdrGuides("Set-Cookie", "sesion=...; Secure; HttpOnly; SameSite=Lax")
 
