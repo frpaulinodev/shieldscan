@@ -1,0 +1,48 @@
+# Revisión semanal · ShieldScan · by FR · FRPROGRAMITY
+name: weekly
+on:
+  schedule: [{ cron: "0 6 * * 1" }]
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  vulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/go.mod }
+      - name: govulncheck
+        working-directory: backend
+        run: go install golang.org/x/vuln/cmd/govulncheck@latest && govulncheck ./...
+      - name: Auditoría de dependencias Go
+        working-directory: backend
+        run: go list -m -u all | grep '\[' || echo "Dependencias al día"
+      - uses: subosito/flutter-action@v2
+        with: { channel: stable }
+      - name: Auditoría de dependencias Flutter
+        working-directory: app
+        run: flutter pub get && flutter pub outdated || true
+  selfscan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Autoescaneo (debe sacar A)
+        id: scan
+        env:
+          API_URL: ${{ vars.STAGING_API_URL }}
+          SELF_HOST: ${{ vars.SELF_HOST }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$SELF_HOST" ]; then echo "Faltan variables STAGING_API_URL/SELF_HOST"; exit 0; fi
+          sh scripts/selfscan.sh 2>&1 | tee scan.log
+        continue-on-error: true
+      - name: Abrir issue si la nota baja de A
+        if: steps.scan.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Autoescaneo semanal: la nota bajó de A" \
+            --label security \
+            --body "El autoescaneo programado no obtuvo nota A. Ver ejecución: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
