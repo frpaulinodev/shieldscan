@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://shieldscan.example/</loc></url>
+  <url><loc>https://shieldscan.example/precios</loc></url>
+  <url><loc>https://shieldscan.example/guias/</loc></url>
+  <url><loc>https://shieldscan.example/guias/hsts-nginx.html</loc></url>
+  <url><loc>https://shieldscan.example/guias/hsts-apache.html</loc></url>
+  <url><loc>https://shieldscan.example/guias/hsts-cloudflare.html</loc></url>
+  <url><loc>https://shieldscan.example/guias/hsts-vercel.html</loc></url>
+  <url><loc>https://shieldscan.example/guias/hsts-wordpress.html</loc></url>
+  <url><loc>https://shieldscan.example/guias/csp-nginx.html</loc></url>
+  <url><loc>https://shieldscan.example/guias/cookies-seguras.html</loc></url>
+  <url><loc>https://shieldscan.example/guias/spf-dmarc.html</loc></url>
+</urlset>

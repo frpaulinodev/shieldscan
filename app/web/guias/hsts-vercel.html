@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo agregar HSTS en Vercel · ShieldScan</title>
+<meta name="description" content="Añade HSTS y otras cabeceras de seguridad en vercel.json.">
+<link rel="canonical" href="https://shieldscan.example/guias/hsts-vercel.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Cómo agregar HSTS en Vercel">
+<meta property="og:description" content="Añade HSTS y otras cabeceras de seguridad en vercel.json."><meta property="og:url" content="https://shieldscan.example/guias/hsts-vercel.html">
+<meta name="twitter:card" content="summary">
+<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#0B1020;color:#E8ECF8;margin:0}main{max-width:760px;margin:0 auto;padding:32px 20px}a{color:#00E5A8}pre{background:#141A2E;padding:16px;border-radius:14px;overflow:auto;font:14px/1.5 'JetBrains Mono',monospace}h1{font-family:'Space Grotesk',sans-serif}footer{opacity:.8;font-size:14px;margin-top:40px}</style></head><body><main>
+<p><a href="/">← ShieldScan</a> · <a href="/guias/">Guías</a></p>
+<h1>Cómo agregar HSTS en Vercel</h1>
+<p>Vercel sirve HTTPS por defecto, pero no envía HSTS con tu preferencia salvo que lo configures.</p><h2>vercel.json</h2><pre><code>{&quot;headers&quot;:[{&quot;source&quot;:&quot;/(.*)&quot;,&quot;headers&quot;:[{&quot;key&quot;:&quot;Strict-Transport-Security&quot;,&quot;value&quot;:&quot;max-age=31536000; includeSubDomains&quot;}]}]}</code></pre>
+<p>Documentación: <a href="https://vercel.com/docs/project-configuration#headers" rel="noopener">https://vercel.com/docs/project-configuration#headers</a></p>
+<p><a href="/">Escanea tu sitio gratis</a> y comprueba si ya quedó arreglado.</p>
+<footer>© 2026 ShieldScan · by FR · FRPROGRAMITY</footer></main></body></html>

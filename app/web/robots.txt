@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shieldscan.example/sitemap.xml

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo agregar HSTS en WordPress · ShieldScan</title>
+<meta name="description" content="Activa HSTS en WordPress con .htaccess o un plugin de seguridad.">
+<link rel="canonical" href="https://shieldscan.example/guias/hsts-wordpress.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Cómo agregar HSTS en WordPress">
+<meta property="og:description" content="Activa HSTS en WordPress con .htaccess o un plugin de seguridad."><meta property="og:url" content="https://shieldscan.example/guias/hsts-wordpress.html">
+<meta name="twitter:card" content="summary">
+<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#0B1020;color:#E8ECF8;margin:0}main{max-width:760px;margin:0 auto;padding:32px 20px}a{color:#00E5A8}pre{background:#141A2E;padding:16px;border-radius:14px;overflow:auto;font:14px/1.5 'JetBrains Mono',monospace}h1{font-family:'Space Grotesk',sans-serif}footer{opacity:.8;font-size:14px;margin-top:40px}</style></head><body><main>
+<p><a href="/">← ShieldScan</a> · <a href="/guias/">Guías</a></p>
+<h1>Cómo agregar HSTS en WordPress</h1>
+<p>WordPress no envía HSTS por defecto; se añade a nivel de servidor.</p><h2>.htaccess (Apache)</h2><pre><code>&lt;IfModule mod_headers.c&gt;
+  Header always set Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot;
+&lt;/IfModule&gt;</code></pre><h2>Alternativa</h2><pre><code>Plugin de seguridad con opción HSTS (p. ej. Really Simple SSL → Ajustes → Recomendado)</code></pre>
+<p>Documentación: <a href="https://developer.wordpress.org/advanced-administration/security/https/" rel="noopener">https://developer.wordpress.org/advanced-administration/security/https/</a></p>
+<p><a href="/">Escanea tu sitio gratis</a> y comprueba si ya quedó arreglado.</p>
+<footer>© 2026 ShieldScan · by FR · FRPROGRAMITY</footer></main></body></html>

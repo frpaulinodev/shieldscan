@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo activar HSTS en Cloudflare · ShieldScan</title>
+<meta name="description" content="Activa HSTS desde el panel de Cloudflare en menos de un minuto.">
+<link rel="canonical" href="https://shieldscan.example/guias/hsts-cloudflare.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Cómo activar HSTS en Cloudflare">
+<meta property="og:description" content="Activa HSTS desde el panel de Cloudflare en menos de un minuto."><meta property="og:url" content="https://shieldscan.example/guias/hsts-cloudflare.html">
+<meta name="twitter:card" content="summary">
+<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#0B1020;color:#E8ECF8;margin:0}main{max-width:760px;margin:0 auto;padding:32px 20px}a{color:#00E5A8}pre{background:#141A2E;padding:16px;border-radius:14px;overflow:auto;font:14px/1.5 'JetBrains Mono',monospace}h1{font-family:'Space Grotesk',sans-serif}footer{opacity:.8;font-size:14px;margin-top:40px}</style></head><body><main>
+<p><a href="/">← ShieldScan</a> · <a href="/guias/">Guías</a></p>
+<h1>Cómo activar HSTS en Cloudflare</h1>
+<p>Cloudflare añade la cabecera por ti, sin tocar el servidor de origen.</p><h2>Panel</h2><pre><code>SSL/TLS → Edge Certificates → HTTP Strict Transport Security (HSTS) → Enable HSTS</code></pre><h2>Valores recomendados</h2><pre><code>Max-Age: 12 meses · Include subdomains: sí · No-Sniff: sí</code></pre>
+<p>Documentación: <a href="https://developers.cloudflare.com/ssl/edge-certificates/additional-options/http-strict-transport-security/" rel="noopener">https://developers.cloudflare.com/ssl/edge-certificates/additional-options/http-strict-transport-security/</a></p>
+<p><a href="/">Escanea tu sitio gratis</a> y comprueba si ya quedó arreglado.</p>
+<footer>© 2026 ShieldScan · by FR · FRPROGRAMITY</footer></main></body></html>

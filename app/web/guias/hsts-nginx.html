@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo agregar HSTS en Nginx · ShieldScan</title>
+<meta name="description" content="Activa HSTS en Nginx paso a paso para obligar a usar HTTPS y subir tu nota de seguridad.">
+<link rel="canonical" href="https://shieldscan.example/guias/hsts-nginx.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Cómo agregar HSTS en Nginx">
+<meta property="og:description" content="Activa HSTS en Nginx paso a paso para obligar a usar HTTPS y subir tu nota de seguridad."><meta property="og:url" content="https://shieldscan.example/guias/hsts-nginx.html">
+<meta name="twitter:card" content="summary">
+<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#0B1020;color:#E8ECF8;margin:0}main{max-width:760px;margin:0 auto;padding:32px 20px}a{color:#00E5A8}pre{background:#141A2E;padding:16px;border-radius:14px;overflow:auto;font:14px/1.5 'JetBrains Mono',monospace}h1{font-family:'Space Grotesk',sans-serif}footer{opacity:.8;font-size:14px;margin-top:40px}</style></head><body><main>
+<p><a href="/">← ShieldScan</a> · <a href="/guias/">Guías</a></p>
+<h1>Cómo agregar HSTS en Nginx</h1>
+<p>HSTS le dice al navegador que tu sitio solo debe abrirse por HTTPS. Sin él, un atacante en la misma red puede degradar la conexión a HTTP.</p><h2>Nginx</h2><pre><code>add_header Strict-Transport-Security &quot;max-age=31536000; includeSubDomains&quot; always;</code></pre><h2>Recarga</h2><pre><code>sudo nginx -t &amp;&amp; sudo systemctl reload nginx</code></pre>
+<p>Documentación: <a href="https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security" rel="noopener">https://developer.mozilla.org/docs/Web/HTTP/Headers/Strict-Transport-Security</a></p>
+<p><a href="/">Escanea tu sitio gratis</a> y comprueba si ya quedó arreglado.</p>
+<footer>© 2026 ShieldScan · by FR · FRPROGRAMITY</footer></main></body></html>

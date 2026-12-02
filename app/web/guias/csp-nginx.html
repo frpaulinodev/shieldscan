@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cómo configurar una Content-Security-Policy en Nginx · ShieldScan</title>
+<meta name="description" content="Crea una CSP sin unsafe-inline ni comodines para frenar el XSS.">
+<link rel="canonical" href="https://shieldscan.example/guias/csp-nginx.html">
+<meta property="og:type" content="article"><meta property="og:title" content="Cómo configurar una Content-Security-Policy en Nginx">
+<meta property="og:description" content="Crea una CSP sin unsafe-inline ni comodines para frenar el XSS."><meta property="og:url" content="https://shieldscan.example/guias/csp-nginx.html">
+<meta name="twitter:card" content="summary">
+<style>body{font:16px/1.6 Inter,system-ui,sans-serif;background:#0B1020;color:#E8ECF8;margin:0}main{max-width:760px;margin:0 auto;padding:32px 20px}a{color:#00E5A8}pre{background:#141A2E;padding:16px;border-radius:14px;overflow:auto;font:14px/1.5 'JetBrains Mono',monospace}h1{font-family:'Space Grotesk',sans-serif}footer{opacity:.8;font-size:14px;margin-top:40px}</style></head><body><main>
+<p><a href="/">← ShieldScan</a> · <a href="/guias/">Guías</a></p>
+<h1>Cómo configurar una Content-Security-Policy en Nginx</h1>
+<p>La CSP limita de dónde se cargan scripts y recursos. Evita &#x27;unsafe-inline&#x27; y &#x27;*&#x27;, que la vuelven casi inútil.</p><h2>Nginx</h2><pre><code>add_header Content-Security-Policy &quot;default-src &#x27;self&#x27;; script-src &#x27;self&#x27;; object-src &#x27;none&#x27;; base-uri &#x27;self&#x27;; frame-ancestors &#x27;none&#x27;&quot; always;</code></pre><h2>Pruébala primero</h2><pre><code>add_header Content-Security-Policy-Report-Only &quot;default-src &#x27;self&#x27;&quot; always;</code></pre>
+<p>Documentación: <a href="https://developer.mozilla.org/docs/Web/HTTP/CSP" rel="noopener">https://developer.mozilla.org/docs/Web/HTTP/CSP</a></p>
+<p><a href="/">Escanea tu sitio gratis</a> y comprueba si ya quedó arreglado.</p>
+<footer>© 2026 ShieldScan · by FR · FRPROGRAMITY</footer></main></body></html>
