@@ -4,7 +4,6 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
-	"net"
 	"time"
 )
 
@@ -15,9 +14,9 @@ func (TLSCheck) ID() string { return "tls" }
 func (TLSCheck) Run(ctx context.Context, t *Target) []Finding {
 	d := &tls.Dialer{
 		NetDialer: safeDialer(),
-		Config:    &tls.Config{ServerName: t.Host, MinVersion: tls.VersionTLS10}, // #nosec G402 -- se audita la versión, no se impone
+		Config:    &tls.Config{ServerName: t.Host, RootCAs: testRoots, MinVersion: tls.VersionTLS10}, // #nosec G402 -- se audita la versión, no se impone
 	}
-	conn, err := d.DialContext(ctx, "tcp", net.JoinHostPort(t.Host, "443"))
+	conn, err := d.DialContext(ctx, "tcp", tlsAddr(t.Host))
 	if err != nil {
 		return []Finding{{ID: "tls", Title: "Certificado SSL/TLS", Severity: "high", Detail: "No hay HTTPS válido: " + err.Error(), Fix: "Instala un certificado gratuito (Let's Encrypt)."}}
 	}

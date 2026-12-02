@@ -1,6 +1,7 @@
 package scanner
 
 import (
+	"crypto/x509"
 	"errors"
 	"fmt"
 	"net"
@@ -65,6 +66,23 @@ func isBlocked(a net.IP) bool {
 
 // allowForTest permite a los tests alcanzar un servidor local concreto. Siempre nil en producción.
 var allowForTest func(ip net.IP, port int) bool
+
+// Ganchos solo para tests (nil en producción): reescribir la dirección de destino,
+// confiar en la CA del servidor de prueba y simular la resolución DNS.
+var (
+	testRewrite func(addr string) string
+	testRoots   *x509.CertPool
+	lookupIP    = net.DefaultResolver.LookupIPAddr
+)
+
+// tlsAddr es la dirección HTTPS del host.
+func tlsAddr(host string) string {
+	a := net.JoinHostPort(host, "443")
+	if testRewrite != nil {
+		a = testRewrite(a)
+	}
+	return a
+}
 
 // safeControl se ejecuta DENTRO del dial, con la IP ya resuelta: evita el DNS rebinding.
 func safeControl(_, address string, _ syscall.RawConn) error {

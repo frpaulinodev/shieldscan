@@ -205,8 +205,8 @@ type ChainCheck struct{}
 func (ChainCheck) ID() string { return "chain" }
 
 func (ChainCheck) Run(ctx context.Context, t *Target) []Finding {
-	d := &tls.Dialer{NetDialer: safeDialer(), Config: &tls.Config{ServerName: t.Host, MinVersion: tls.VersionTLS12}}
-	conn, err := d.DialContext(ctx, "tcp", net.JoinHostPort(t.Host, "443"))
+	d := &tls.Dialer{NetDialer: safeDialer(), Config: &tls.Config{ServerName: t.Host, RootCAs: testRoots, MinVersion: tls.VersionTLS12}}
+	conn, err := d.DialContext(ctx, "tcp", tlsAddr(t.Host))
 	if err != nil {
 		return nil // TLSCheck ya reporta el fallo
 	}

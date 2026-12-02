@@ -2,6 +2,7 @@ package scanner
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"io"
 	"net"
@@ -69,8 +70,14 @@ func newClient(follow bool) *http.Client {
 	c := &http.Client{
 		Timeout: 10 * time.Second,
 		Transport: &http.Transport{
-			Proxy:               nil, // un proxy saltaría la validación de IP
-			DialContext:         safeDialer().DialContext,
+			Proxy: nil, // un proxy saltaría la validación de IP
+			DialContext: func(ctx context.Context, n, a string) (net.Conn, error) {
+				if testRewrite != nil {
+					a = testRewrite(a)
+				}
+				return safeDialer().DialContext(ctx, n, a)
+			},
+			TLSClientConfig:     &tls.Config{RootCAs: testRoots, MinVersion: tls.VersionTLS12},
 			TLSHandshakeTimeout: 5 * time.Second,
 		},
 		CheckRedirect: checkRedirect,
@@ -83,7 +90,7 @@ func newClient(follow bool) *http.Client {
 
 // CheckPublicHost es un rechazo temprano; la garantía real es safeControl en el dial.
 func CheckPublicHost(ctx context.Context, host string) error {
-	ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
+	ips, err := lookupIP(ctx, host)
 	if err != nil || len(ips) == 0 {
 		return errors.New("no se pudo resolver el dominio")
 	}
