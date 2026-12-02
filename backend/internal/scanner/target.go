@@ -64,8 +64,13 @@ func (t *Target) Fetch(ctx context.Context) (*Response, error) {
 
 func newClient(follow bool) *http.Client {
 	c := &http.Client{
-		Timeout:   10 * time.Second,
-		Transport: &http.Transport{Proxy: http.ProxyFromEnvironment, TLSHandshakeTimeout: 5 * time.Second},
+		Timeout: 10 * time.Second,
+		Transport: &http.Transport{
+			Proxy:               nil, // un proxy saltaría la validación de IP
+			DialContext:         safeDialer().DialContext,
+			TLSHandshakeTimeout: 5 * time.Second,
+		},
+		CheckRedirect: checkRedirect,
 	}
 	if !follow {
 		c.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
@@ -73,7 +78,7 @@ func newClient(follow bool) *http.Client {
 	return c
 }
 
-// CheckPublicHost es la protección SSRF actual (resolución previa). Se endurece en la Fase 3.
+// CheckPublicHost es un rechazo temprano; la garantía real es safeControl en el dial.
 func CheckPublicHost(ctx context.Context, host string) error {
 	ips, err := net.DefaultResolver.LookupIPAddr(ctx, host)
 	if err != nil || len(ips) == 0 {
@@ -81,12 +86,8 @@ func CheckPublicHost(ctx context.Context, host string) error {
 	}
 	for _, ip := range ips {
 		if isBlocked(ip.IP) {
-			return errors.New("dirección privada o reservada no permitida")
+			return errBlocked
 		}
 	}
 	return nil
-}
-
-func isBlocked(a net.IP) bool {
-	return a.IsLoopback() || a.IsPrivate() || a.IsLinkLocalUnicast() || a.IsUnspecified() || a.IsMulticast()
 }

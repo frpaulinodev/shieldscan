@@ -14,7 +14,7 @@ func (TLSCheck) ID() string { return "tls" }
 
 func (TLSCheck) Run(ctx context.Context, t *Target) []Finding {
 	d := &tls.Dialer{
-		NetDialer: &net.Dialer{Timeout: 5 * time.Second},
+		NetDialer: safeDialer(),
 		Config:    &tls.Config{ServerName: t.Host, MinVersion: tls.VersionTLS10}, // #nosec G402 -- se audita la versión, no se impone
 	}
 	conn, err := d.DialContext(ctx, "tcp", net.JoinHostPort(t.Host, "443"))
