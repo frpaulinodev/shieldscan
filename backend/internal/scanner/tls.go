@@ -33,9 +33,10 @@ func tlsFindings(notAfter time.Time, version uint16) []Finding {
 	case time.Until(notAfter) < 0:
 		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "high", Detail: "El certificado está vencido.", Fix: "Renueva el certificado."})
 	case days < 15:
-		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "medium", Detail: fmt.Sprintf("Vence en %d días.", days), Fix: "Activa la renovación automática."})
+		d := days
+		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "medium", Detail: fmt.Sprintf("Vence en %d días.", days), Fix: "Activa la renovación automática.", DaysLeft: &d})
 	default:
-		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "ok", Detail: fmt.Sprintf("Válido por %d días más.", days), Fix: ""})
+		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "ok", Detail: fmt.Sprintf("Válido por %d días más.", days), Fix: "", DaysLeft: &days})
 	}
 	if version < tls.VersionTLS12 {
 		f = append(f, Finding{ID: "tlsver", Title: "Versión de TLS", Severity: "high", Detail: "Usa TLS antiguo (<1.2).", Fix: "Desactiva TLS 1.0/1.1."})

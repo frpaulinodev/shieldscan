@@ -16,6 +16,8 @@ type Finding struct {
 	// Guides: cómo arreglarlo por plataforma (nginx, apache, cloudflare, vercel, wordpress).
 	Guides map[string]string `json:"guides,omitempty"`
 	Docs   string            `json:"docs,omitempty"`
+	// DaysLeft: solo en el hallazgo "cert" (días hasta el vencimiento); lo usa el monitoreo.
+	DaysLeft *int `json:"daysLeft,omitempty"`
 }
 
 type Report struct {

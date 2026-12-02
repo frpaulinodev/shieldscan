@@ -134,3 +134,83 @@ func (s *Store) DeleteUser(ctx context.Context, userID string) error {
 	}
 	return nil
 }
+
+// Monitor es una fila de la tabla monitors.
+type Monitor struct {
+	ID         string
+	UserID     string
+	Host       string
+	Frequency  string // weekly | daily
+	LastRunAt  *time.Time
+	AlertEmail string
+}
+
+// DueMonitors devuelve los monitores que toca correr (nunca corridos, diarios > 1 d, semanales > 7 d).
+func (s *Store) DueMonitors(ctx context.Context, now time.Time, limit int) ([]Monitor, error) {
+	rows, err := s.db.QueryContext(ctx,
+		`SELECT id, user_id, target_host, frequency, last_run_at, alert_email FROM monitors
+		 WHERE last_run_at IS NULL
+		    OR (frequency='daily'  AND last_run_at <= $1)
+		    OR (frequency='weekly' AND last_run_at <= $2)
+		 ORDER BY last_run_at NULLS FIRST LIMIT $3`,
+		now.Add(-24*time.Hour), now.Add(-7*24*time.Hour), limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Monitor
+	for rows.Next() {
+		var m Monitor
+		if err := rows.Scan(&m.ID, &m.UserID, &m.Host, &m.Frequency, &m.LastRunAt, &m.AlertEmail); err != nil {
+			return nil, err
+		}
+		out = append(out, m)
+	}
+	return out, rows.Err()
+}
+
+// PreviousScore devuelve la nota del último escaneo del usuario para ese host.
+func (s *Store) PreviousScore(ctx context.Context, userID, host string) (int, bool, error) {
+	var n int
+	err := s.db.QueryRowContext(ctx,
+		`SELECT score FROM scans WHERE user_id=$1 AND target_host=$2 ORDER BY created_at DESC LIMIT 1`,
+		userID, host).Scan(&n)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, false, nil
+	}
+	return n, err == nil, err
+}
+
+// RecordRun marca el monitor como corrido y, si hay resultado, guarda el escaneo (misma transacción).
+func (s *Store) RecordRun(ctx context.Context, m Monitor, score int, grade string, findingsJSON []byte, ok bool, now time.Time) error {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if ok {
+		if _, err := tx.ExecContext(ctx,
+			`INSERT INTO scans (user_id, target_host, score, grade, findings) VALUES ($1,$2,$3,$4,$5)`,
+			m.UserID, m.Host, score, grade, findingsJSON); err != nil {
+			return err
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `UPDATE monitors SET last_run_at=$1 WHERE id=$2`, now, m.ID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// PublicGrade devuelve la última nota de un host solo si algún usuario tiene un monitor sobre él
+// (el dueño opta por mostrar el badge). Se usa en el badge público.
+func (s *Store) PublicGrade(ctx context.Context, host string) (string, bool, error) {
+	var g string
+	err := s.db.QueryRowContext(ctx,
+		`SELECT grade FROM scans WHERE target_host=$1
+		   AND user_id IN (SELECT user_id FROM monitors WHERE target_host=$1)
+		 ORDER BY created_at DESC LIMIT 1`, host).Scan(&g)
+	if errors.Is(err, sql.ErrNoRows) {
+		return "", false, nil
+	}
+	return g, err == nil, err
+}
