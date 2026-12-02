@@ -14,7 +14,7 @@ mkdir -p logs docs
 for i in $(seq "$DESDE" "$HASTA"); do
   echo "== $(date '+%H:%M') Fase $i ==" | tee -a logs/resumen.log
   claude -p "Lee CLAUDE.md y docs/PROGRESS.md. MODO AUTÓNOMO y AHORRO: no hagas preguntas, \
-no releas archivos sin necesidad, no expliques de más. Completa solo la Fase $i con lo esencial, \
+no releas archivos sin necesidad, no expliques de más. Completa la Fase $i ENTERA: todas sus tareas sin dejar nada fuera. Antes de terminar, revisa una por una las tareas de la fase en CLAUDE.md y cumple su Criterio de terminado; \
 corre los tests, haz commits y actualiza docs/PROGRESS.md con un resumen de 3 líneas." \
     --model "$MODELO" --permission-mode auto --max-turns "$PASOS" >> "logs/fase-$i.log" 2>&1
   tail -n 5 "logs/fase-$i.log" >> logs/resumen.log
