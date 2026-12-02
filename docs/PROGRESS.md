@@ -116,3 +116,16 @@ Plan / estado:
 3. `go vet`, `gofmt`, `go test ./...`, `flutter analyze` (0) y `flutter test` (54, con goldens nuevos) pasan; pendiente: login real/CSRF desde Flutter, tests SQL con Postgres y revisión por un abogado.
 
 **Auto-revisión:** (1) `_AccountPage.build` supera 50 líneas: partir en tarjetas; (2) legal con carga/error; cuenta con mensajes de error; (3) textos claros, con huecos `[a definir por el dueño]`; (4) tests añadidos; (5) mejoras: auth/sesiones reales en Flutter, i18n de los documentos, enlaces internos clicables en el visor Markdown.
+
+## Fase 8 — Pruebas
+- [x] Go: tests de chequeos con `httptest.NewTLSServer`, SSRF (tabla, DNS rebinding, redirecciones), webhooks de Stripe; cobertura scanner 96 %, billing 100 %
+- [x] Flutter: widget tests, 20+ goldens, `integration_test/flow_test.dart` + copia ejecutable `test/flow_test.dart` (escanear → resultado → registro con términos → pago modo test)
+- [x] E2E Playwright (`e2e/`), carga k6 p95 < 3 s (`loadtest/k6.js`), `scripts/selfscan.sh` (exige nota A)
+- [x] Seguridad: `gosec` y `govulncheck` sin hallazgos; CI (`.github/workflows/ci.yml`) con lint, `-race`, cobertura ≥ 80 %, build, Postgres, gosec, govulncheck y job de staging
+- [x] Reparada la referencia corrupta `refs/heads/master` (bytes nulos); historial recuperado desde el commit 949503a
+- No ejecutado localmente (ver PENDIENTE-DUENO): `-race` (sin gcc), k6, Playwright, selfscan (sin staging), `integration_test` en dispositivo (la app es solo web; el mismo flujo corre como widget test).
+
+**Resumen (3 líneas):**
+1. Cobertura Go ≥ 80 % en scanner (96 %) y billing (100 %), tests SSRF/webhooks, 55 tests Flutter con goldens y el flujo completo escanear→registro→pago en modo test.
+2. Scripts listos para E2E (Playwright), carga (k6, p95 < 3 s) y autoescaneo con nota A; CI bloqueante con lint, race, cobertura, gosec, govulncheck, Postgres y build.
+3. `go vet`, `gofmt`, `go test ./...`, `flutter analyze` (0) y `flutter test` (55) pasan; pendiente de ejecutar en tu entorno: `-race`, k6, Playwright y selfscan contra staging.
