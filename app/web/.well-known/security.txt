@@ -1,0 +1,5 @@
+Contact: mailto:security@shieldscan.example
+Expires: 2027-12-31T23:59:59Z
+Preferred-Languages: es, en
+Policy: https://shieldscan.example/legal/divulgacion
+# ShieldScan · by FR · FRPROGRAMITY
