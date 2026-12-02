@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 // Pie de página y textos legales. by FR · FRPROGRAMITY
 import 'package:flutter/material.dart';
 

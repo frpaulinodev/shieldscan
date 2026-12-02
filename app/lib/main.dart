@@ -1,3 +1,4 @@
+// ignore_for_file: deprecated_member_use
 // ShieldScan — app Flutter (web, Android, iOS, escritorio). by FR · FRPROGRAMITY
 import 'package:flutter/material.dart';
 
