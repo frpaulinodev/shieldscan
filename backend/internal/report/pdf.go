@@ -209,6 +209,27 @@ func PDF(rep *scanner.Report, b Branding) ([]byte, error) {
 
 	d := &builder{}
 	d.newPage()
+	d.header(name, primary, lg)
+	d.summary(rep)
+	bad, good := splitFindings(rep.Findings)
+	d.badFindings(bad)
+	d.goodFindings(good)
+	if !b.IsCustom() && rep.Score < 80 {
+		d.y -= 12
+		d.ensure(50)
+		d.para(bold, 11, ink, 0, "¿No quieres arreglarlo tú?")
+		d.para(helv, 10, ink, 0, "Con el servicio \"Lo arreglo por ti\", FRPROGRAMITY corrige estos fallos por un precio fijo.")
+	}
+
+	// Pie de página en todas las hojas.
+	for i, p := range d.pages {
+		d.cur = p
+		d.textAt(helv, 8, grey, margin, 28, fmt.Sprintf("Generado con ShieldScan · by FR · FRPROGRAMITY  —  %s  —  página %d de %d", name, i+1, len(d.pages)))
+	}
+	return assemble(d.pages, lg), nil
+}
+
+func (d *builder) header(name string, primary [3]float64, lg *logo) {
 	d.rect(0, pageH-95, pageW, 95, primary)
 	d.textAt(bold, 22, white, margin, pageH-48, name)
 	d.textAt(helv, 11, white, margin, pageH-68, "Informe de seguridad web")
@@ -217,7 +238,9 @@ func PDF(rep *scanner.Report, b Branding) ([]byte, error) {
 		fmt.Fprintf(d.cur, "q %.2f 0 0 %.2f %.2f %.2f cm /Im1 Do Q\n", lg.drawW, lg.drawH, pageW-margin-lg.drawW, pageH-95+(95-lg.drawH)/2)
 	}
 	d.y = pageH - 95 - 24
+}
 
+func (d *builder) summary(rep *scanner.Report) {
 	d.para(bold, 14, ink, 0, rep.URL)
 	d.para(helv, 9, grey, 0, "Escaneado el "+rep.ScannedAt.UTC().Format("02/01/2006 15:04")+" UTC")
 	d.y -= 8
@@ -232,21 +255,27 @@ func PDF(rep *scanner.Report, b Branding) ([]byte, error) {
 	d.textAt(bold, 40, gc, margin, d.y-38, fmt.Sprintf("%d/100", rep.Score))
 	d.textAt(bold, 40, gc, margin+170, d.y-38, "Nota "+rep.Grade)
 	d.y -= 56
-
 	counts := map[string]int{}
-	var bad, good []scanner.Finding
 	for _, f := range rep.Findings {
 		counts[f.Severity]++
+	}
+	d.para(helv, 10, ink, 0, fmt.Sprintf("Alto: %d   Medio: %d   Bajo: %d   OK: %d", counts["high"], counts["medium"], counts["low"], counts["ok"]))
+	d.y -= 10
+}
+
+func splitFindings(all []scanner.Finding) (bad, good []scanner.Finding) {
+	for _, f := range all {
 		if f.Severity == "ok" {
 			good = append(good, f)
 		} else {
 			bad = append(bad, f)
 		}
 	}
-	d.para(helv, 10, ink, 0, fmt.Sprintf("Alto: %d   Medio: %d   Bajo: %d   OK: %d", counts["high"], counts["medium"], counts["low"], counts["ok"]))
-	d.y -= 10
-
 	sort.SliceStable(bad, func(i, j int) bool { return sevOrder[bad[i].Severity] < sevOrder[bad[j].Severity] })
+	return bad, good
+}
+
+func (d *builder) badFindings(bad []scanner.Finding) {
 	if len(bad) > 0 {
 		d.para(bold, 13, ink, 0, "Qué corregir")
 		d.y -= 4
@@ -271,28 +300,18 @@ func PDF(rep *scanner.Report, b Branding) ([]byte, error) {
 		}
 		d.y -= 8
 	}
+}
 
-	if len(good) > 0 {
-		d.ensure(40)
-		d.para(bold, 13, ink, 0, "Chequeos superados")
-		d.y -= 2
-		for _, f := range good {
-			d.para(helv, 10, sevColor["ok"], 0, "OK  "+f.Title)
-		}
+func (d *builder) goodFindings(good []scanner.Finding) {
+	if len(good) == 0 {
+		return
 	}
-	if !b.IsCustom() && rep.Score < 80 {
-		d.y -= 12
-		d.ensure(50)
-		d.para(bold, 11, ink, 0, "¿No quieres arreglarlo tú?")
-		d.para(helv, 10, ink, 0, "Con el servicio \"Lo arreglo por ti\", FRPROGRAMITY corrige estos fallos por un precio fijo.")
+	d.ensure(40)
+	d.para(bold, 13, ink, 0, "Chequeos superados")
+	d.y -= 2
+	for _, f := range good {
+		d.para(helv, 10, sevColor["ok"], 0, "OK  "+f.Title)
 	}
-
-	// Pie de página en todas las hojas.
-	for i, p := range d.pages {
-		d.cur = p
-		d.textAt(helv, 8, grey, margin, 28, fmt.Sprintf("Generado con ShieldScan · by FR · FRPROGRAMITY  —  %s  —  página %d de %d", name, i+1, len(d.pages)))
-	}
-	return assemble(d.pages, lg), nil
 }
 
 // assemble escribe el archivo PDF con su tabla xref.
