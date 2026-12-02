@@ -77,4 +77,11 @@ Plan:
 - [x] Mostrar `guides` y `docs` de cada hallazgo: pestañas Nginx/Apache/Cloudflare/Vercel/WordPress con `CodeSnippet` (botón copiar) en `features/scan/finding_guides.dart`
 - [x] Test de ejemplo del contador reemplazado por tests reales (orden de guías, pantalla inicial, cambio de pestaña)
 - Decisión: se mantiene `package:flutter/material.dart` (deprecado en Flutter 3.50, solo `info`) porque `google_fonts` aún no es compatible con `material_ui`; se silencia con `ignore_for_file: deprecated_member_use`
-- [ ] Sigue pendiente: historial con fl_chart (requiere auth/sesiones), `flutter build web` no ejecutado
+- [x] Historial con fl_chart (`features/history`): en memoria por sesión hasta tener auth; `flutter analyze` 0 hallazgos, `flutter test` 6 tests pasan
+- [ ] `flutter build web` no ejecutado
+
+## Fase 4 — Cierre total
+**Resumen (3 líneas):**
+1. Chequeos pasivos (SPF/DMARC/CAA/DNSSEC, security.txt, contenido mixto, SameSite, CSP, cadena) con guías Nginx/Apache/Cloudflare/Vercel/WordPress y docs, ahora también para TLS/certificado.
+2. Producto: PDF (Pro/Agency), worker de monitoreo con alertas por email (mock/Resend), badge SVG e historial con gráfico fl_chart.
+3. `go vet`, `gofmt`, `go test ./...` y `flutter analyze/test` pasan; pendiente: historial persistente (requiere auth), `-race` (sin gcc) y tests SQL con Postgres.
