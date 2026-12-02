@@ -35,7 +35,7 @@
 - [x] `go mod tidy` (pgx v5 agregado; goose se usa como CLI, no como dependencia del código)
 - [x] `go vet ./...`, `gofmt -l .` y `go test ./...` pasan en `backend/` (auth, config, httpapi, scanner, store)
 - [x] fix: `server.go` no compilaba (cadena multilínea en `security.txt`); `tlsFindings` marcaba "vence en 0 días" un certificado ya vencido por truncar a días
-- [ ] `go test -race` y `flutter test/analyze`: no se pudieron ejecutar (sin gcc/cgo ni Flutter en el PATH), ver `docs/PENDIENTE-DUENO.md`
+- [ ] `go test -race` y `flutter test/analyze (ya ejecutados, ver sección Flutter)`: no se pudieron ejecutar (sin gcc/cgo ni Flutter en el PATH), ver `docs/PENDIENTE-DUENO.md`
 
 ## Fase 4 — Nuevas funciones del escáner (solo chequeos; ver pendientes)
 - [x] Chequeos pasivos: SPF, DMARC, CAA, DNSSEC (DoH), security.txt, contenido mixto, SameSite, calidad de CSP (unsafe-inline y `*`), cadena/emisor del certificado
@@ -70,3 +70,11 @@ Plan:
 3. Textos de arreglo: los hallazgos del certificado no traen `Guides`; conviene agregarlos.
 4. Tests: faltan los de `cmd/api` (cableado) y los de SQL contra Postgres real.
 5. Mejoras de mayor impacto: (a) CRUD de monitores + límites por plan tras implementar auth/sesiones; (b) historial con fl_chart y mostrar `guides` en Flutter; (c) limitar el endpoint del badge por IP y cachear la nota en memoria.
+
+## Flutter — Fases 1–4 (verificación y guías)
+- [x] `flutter create . --platforms=web`, `flutter pub get`: agregados `flutter_test` y `flutter_lints` como dev_dependencies (faltaban)
+- [x] `flutter analyze`: 0 hallazgos; `flutter test`: 3 tests pasan
+- [x] Mostrar `guides` y `docs` de cada hallazgo: pestañas Nginx/Apache/Cloudflare/Vercel/WordPress con `CodeSnippet` (botón copiar) en `features/scan/finding_guides.dart`
+- [x] Test de ejemplo del contador reemplazado por tests reales (orden de guías, pantalla inicial, cambio de pestaña)
+- Decisión: se mantiene `package:flutter/material.dart` (deprecado en Flutter 3.50, solo `info`) porque `google_fonts` aún no es compatible con `material_ui`; se silencia con `ignore_for_file: deprecated_member_use`
+- [ ] Sigue pendiente: historial con fl_chart (requiere auth/sesiones), `flutter build web` no ejecutado

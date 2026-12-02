@@ -6,3 +6,6 @@
 - **Alertas de certificado:** se envía en cada corrida mientras falten < 14 días (diario/semanal actúa como recordatorio). La alerta de nota se compara contra el escaneo previo, así no se repite.
 - **Si falla el email, no se guarda la corrida** (se reintenta en el siguiente ciclo para no perder la alerta). Si falla el escaneo, solo se marca `last_run_at`.
 - **Proveedor de email:** interfaz `mailer.Sender`; Resend por HTTP, `Mock` en tests y `LogSender` si no hay clave.
+
+## Flutter: material.dart vs material_ui
+Flutter 3.50 depriva `package:flutter/material.dart`, pero `google_fonts` 6.x devuelve `TextTheme` de `flutter/material` y no compila con `material_ui`. Se mantiene `material.dart` con `ignore_for_file: deprecated_member_use` hasta que `google_fonts` migre.
