@@ -30,7 +30,7 @@ func tlsFindings(notAfter time.Time, version uint16) []Finding {
 	var f []Finding
 	days := int(time.Until(notAfter).Hours() / 24)
 	switch {
-	case days < 0:
+	case time.Until(notAfter) < 0:
 		f = append(f, Finding{"cert", "Vencimiento del certificado", "high", "El certificado está vencido.", "Renueva el certificado."})
 	case days < 15:
 		f = append(f, Finding{"cert", "Vencimiento del certificado", "medium", fmt.Sprintf("Vence en %d días.", days), "Activa la renovación automática."})

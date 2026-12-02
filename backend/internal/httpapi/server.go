@@ -109,12 +109,11 @@ func (s *Server) secureHeaders(next http.Handler) http.Handler {
 
 func handleSecurityTxt(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	_, _ = w.Write([]byte("Contact: mailto:security@shieldscan.example
-Expires: 2027-12-31T23:59:59.000Z
-Preferred-Languages: es, en
-Policy: https://shieldscan.example/SECURITY.md
-# ShieldScan · by FR · FRPROGRAMITY
-"))
+	_, _ = w.Write([]byte("Contact: mailto:security@shieldscan.example\n" +
+		"Expires: 2027-12-31T23:59:59.000Z\n" +
+		"Preferred-Languages: es, en\n" +
+		"Policy: https://shieldscan.example/SECURITY.md\n" +
+		"# ShieldScan · by FR · FRPROGRAMITY\n"))
 }
 
 func (s *Server) logging(next http.Handler) http.Handler {
