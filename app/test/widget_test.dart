@@ -166,8 +166,8 @@ void main() {
       ('/facturacion', 'Aún no hay facturas'),
       ('/panel', 'Aún no tienes monitores'),
       ('/precios', 'Agency'),
-      ('/legal/terminos', 'Términos de uso'),
-      ('/legal/privacidad', 'Política de privacidad'),
+      ('/legal/terminos', 'Términos y Condiciones'),
+      ('/legal/privacidad', 'Política de Privacidad'),
     ]) {
       await pumpApp(t, route: route);
       expect(find.text(text), findsWidgets, reason: route);

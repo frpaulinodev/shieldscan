@@ -12,3 +12,6 @@ Flutter 3.50 depriva `package:flutter/material.dart`, pero `google_fonts` 6.x de
 
 ## Fase 5: diseño
 Se mantuvo `ThemeData` con `ThemeExtension` (`ShieldTokens`) para severidades y glow. Texto sobre el color primario usa `#0B1020` en ambos modos (contraste AA). Los botones de texto usan el color de texto, no el primario, por contraste en modo claro. Goldens con fuente de prueba para que no dependan de la red.
+
+- Fase 7: los documentos viven en `legal/` (fuente) y se copian a `app/assets/legal/` porque Flutter solo empaqueta assets dentro de `app/`; un test impide que diverjan. Visor Markdown propio (sin dependencia nueva); los enlaces internos se muestran como texto y la navegación está en el pie de página.
+- Fase 7: el export excluye password_hash, sesiones y API keys; el borrado usa las cascadas existentes y deja en `audit_log` solo la acción (user_id → NULL).

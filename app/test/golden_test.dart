@@ -16,6 +16,8 @@ void main() {
     'registro': ('/registro', false),
     'panel': ('/panel', false),
     'precios': ('/precios', false),
+    'legal': ('/legal/terminos', false),
+    'cuenta': ('/cuenta', false),
   };
   const sizes = {'movil': Size(390, 1600), 'escritorio': Size(1280, 1400)};
   const modes = {'oscuro': ThemeMode.dark, 'claro': ThemeMode.light};

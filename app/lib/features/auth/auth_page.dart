@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/api_client.dart';
 import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
@@ -112,11 +113,50 @@ class _AuthPageState extends State<AuthPage> {
       );
 }
 
+/// Acciones de cuenta (inyectables en tests).
+class AccountActions {
+  const AccountActions({this.export = ApiClient.exportData, this.delete = _delete});
+  final Future<ApiResult> Function() export;
+  final Future<ApiResult> Function() delete;
+  static Future<ApiResult> _delete() => ApiClient.deleteAccount();
+}
+
 /// Cuenta: plan, exportar datos y borrar cuenta.
 class AccountPage extends StatelessWidget {
-  const AccountPage({super.key});
+  const AccountPage({super.key, this.actions = const AccountActions()});
+  final AccountActions actions;
 
   void _info(BuildContext c, String m) => ScaffoldMessenger.of(c).showSnackBar(SnackBar(content: Text(m)));
+
+  Future<void> _export(BuildContext context) async {
+    try {
+      final r = await actions.export();
+      if (!context.mounted) return;
+      if (!r.ok) return _info(context, 'Inicia sesión para exportar tus datos.');
+      await showDialog<void>(
+        context: context,
+        builder: (d) => AlertDialog(
+          title: const Text('Tus datos (JSON)'),
+          content: SingleChildScrollView(child: CodeSnippet(r.raw)),
+          actions: [TextButton(onPressed: () => Navigator.pop(d), child: const Text('Cerrar'))],
+        ),
+      );
+    } catch (_) {
+      if (context.mounted) _info(context, 'No se pudo conectar. Inténtalo de nuevo.');
+    }
+  }
+
+  Future<void> _delete(BuildContext context) async {
+    try {
+      final r = await actions.delete();
+      if (!context.mounted) return;
+      if (!r.ok) return _info(context, 'Inicia sesión para borrar tu cuenta.');
+      _info(context, 'Tu cuenta y tus datos fueron borrados.');
+      context.go('/');
+    } catch (_) {
+      if (context.mounted) _info(context, 'No se pudo conectar. Inténtalo de nuevo.');
+    }
+  }
 
   @override
   Widget build(BuildContext context) => AppShell(
@@ -145,7 +185,7 @@ class AccountPage extends StatelessWidget {
                 OutlinedButton.icon(
                   icon: const Icon(Icons.download),
                   label: const Text('Exportar mis datos'),
-                  onPressed: () => _info(context, 'Inicia sesión para exportar tus datos.'),
+                  onPressed: () => _export(context),
                 ),
                 OutlinedButton.icon(
                   icon: Icon(Icons.delete_outline, color: Theme.of(context).colorScheme.error),
@@ -160,7 +200,7 @@ class AccountPage extends StatelessWidget {
                         FilledButton(
                           onPressed: () {
                             Navigator.pop(d);
-                            _info(context, 'Inicia sesión para borrar tu cuenta.');
+                            _delete(context);
                           },
                           child: const Text('Borrar'),
                         ),

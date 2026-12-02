@@ -30,3 +30,9 @@
 - CRUD de monitores (crear/borrar) y sus límites por plan (3 Pro, 25 Agency) dependen de la autenticación real (login/sesiones), aún no cableada. El worker ya procesa lo que haya en la tabla `monitors`.
 - `/api/report` usa claves de plan temporales (`SHIELDSCAN_PRO_KEY`/`SHIELDSCAN_AGENCY_KEY`) hasta tener auth + Stripe.
 - Fase 5: login/registro, exportar datos, borrar cuenta y portal de Stripe son solo interfaz; falta conectarlos a la API. `flutter build web` y `integration_test` no ejecutados. Los goldens se generaron en Windows; si CI en Linux difiere, regenerar allí.
+
+## Fase 7 — Legal
+- Revisar con un abogado los 6 documentos de `legal/` (son plantillas) y rellenar los huecos: ley aplicable/jurisdicción, email de contacto y email de seguridad. Si cambias un texto, edítalo en `legal/` y copia a `app/assets/legal/` (el test lo verifica) y sube `store.TermsVersion`.
+- Aplicar la migración `00003_terms.sql` en tu base de datos.
+- Exportar/borrar cuenta desde Flutter necesita el login real (cookie `ss_session` con `credentials` en web y token CSRF); hoy sin sesión muestra "Inicia sesión".
+- Tests SQL de `account` con Postgres: `TEST_DATABASE_URL=... go test -tags integration ./internal/store`.

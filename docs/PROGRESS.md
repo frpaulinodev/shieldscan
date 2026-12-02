@@ -102,3 +102,17 @@ Plan / estado:
 3. `flutter analyze` 0 hallazgos, 40 tests pasan, incluidos 20 goldens (móvil/escritorio × claro/oscuro); falta `flutter build web` y conectar auth/Stripe reales.
 
 **Auto-revisión:** (1) `_ScanPageState.build` y `AuthPage` rondan 50+ líneas: partir en widgets; (2) estados carga/error/vacío cubiertos; (3) textos de arreglo intactos; (4) tests añadidos; (5) mejoras: conectar auth real, i18n, `integration_test` del flujo completo.
+
+## Fase 7 — Términos, privacidad y legal
+- [x] `legal/`: Términos, Privacidad, Reembolsos, Cookies, Uso Aceptable y Divulgación responsable (aviso de plantilla al inicio + © 2026 ShieldScan · by FR · FRPROGRAMITY); copias en `app/assets/legal/` (un test comprueba que son idénticas)
+- [x] App: ruta `/legal/:doc` con visor Markdown (carga, error, vacío) y pie de página con los 6 enlaces
+- [x] Casilla obligatoria "Acepto los Términos y la Política de Privacidad" (ya validada en el formulario) + backend: migración `00003_terms.sql` y `CreateUserWithConsent` (rechaza sin aceptar, guarda fecha y versión)
+- [x] Exportar mis datos (`GET /api/account/export`) y borrar mi cuenta (`DELETE /api/account`, CSRF) en backend y en la pantalla Cuenta; auditoría sin datos personales
+- [x] Tests: Go (httpapi, store, integración SQL) y Flutter (legal, cuenta, goldens legal/cuenta)
+
+**Resumen (3 líneas):**
+1. Seis documentos legales en `legal/` mostrados en la app con pie de página, aviso de plantilla y crédito de FRPROGRAMITY.
+2. Consentimiento de términos guardado (fecha y versión), y exportación/borrado de cuenta funcionando en la API y conectados a la pantalla Cuenta.
+3. `go vet`, `gofmt`, `go test ./...`, `flutter analyze` (0) y `flutter test` (54, con goldens nuevos) pasan; pendiente: login real/CSRF desde Flutter, tests SQL con Postgres y revisión por un abogado.
+
+**Auto-revisión:** (1) `_AccountPage.build` supera 50 líneas: partir en tarjetas; (2) legal con carga/error; cuenta con mensajes de error; (3) textos claros, con huecos `[a definir por el dueño]`; (4) tests añadidos; (5) mejoras: auth/sesiones reales en Flutter, i18n de los documentos, enlaces internos clicables en el visor Markdown.

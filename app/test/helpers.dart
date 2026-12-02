@@ -1,11 +1,14 @@
 // ignore_for_file: deprecated_member_use
 // Utilidades de test: arranca la app con tema, tamaño y ruta fijos. by FR · FRPROGRAMITY
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shieldscan/core/router.dart';
 import 'package:shieldscan/core/theme/theme_controller.dart';
+import 'package:shieldscan/features/legal/legal.dart';
 import 'package:shieldscan/features/scan/scan_controller.dart';
 import 'package:shieldscan/main.dart';
 
@@ -47,6 +50,10 @@ Future<void> pumpApp(
   bool withReport = false,
   List<Override> overrides = const [],
 }) async {
+  // rootBundle no completa bajo FakeAsync: los tests leen los .md del disco.
+  legalLoader = (d) => legalDocs.containsKey(d)
+      ? Future.value(File('assets/legal/$d.md').readAsStringSync())
+      : Future.error('Documento no encontrado');
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
