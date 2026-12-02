@@ -129,3 +129,16 @@ Plan / estado:
 1. Cobertura Go ≥ 80 % en scanner (96 %) y billing (100 %), tests SSRF/webhooks, 55 tests Flutter con goldens y el flujo completo escanear→registro→pago en modo test.
 2. Scripts listos para E2E (Playwright), carga (k6, p95 < 3 s) y autoescaneo con nota A; CI bloqueante con lint, race, cobertura, gosec, govulncheck, Postgres y build.
 3. `go vet`, `gofmt`, `go test ./...`, `flutter analyze` (0) y `flutter test` (55) pasan; pendiente de ejecutar en tu entorno: `-race`, k6, Playwright y selfscan contra staging.
+
+## Fase 9 — Despliegue
+- [x] `backend/Dockerfile` multi-stage (distroless `nonroot`), `.dockerignore`
+- [x] `fly.toml` (+ `deploy/fly.staging.toml`) y `render.yaml`; PostgreSQL gestionado y secretos en el proveedor, nunca en el repo
+- [x] Firebase Hosting: `firebase.json` con HSTS, CSP, nosniff, X-Frame-Options, Referrer/Permissions-Policy; `.firebaserc`; `security.txt` en la web
+- [x] `/health` (ya existía) como healthcheck; UptimeRobot y dominio/HTTPS documentados en `docs/DEPLOY.md`
+- [x] Entornos staging (push a `main`) y production (solo manual con aprobación) en `.github/workflows/deploy.yml`
+- Sin ejecutar (ver PENDIENTE-DUENO): `docker build` (sin Docker), cuentas, dominio y despliegue real.
+
+**Resumen (3 líneas):**
+1. Dockerfile distroless no-root, `fly.toml`/`render.yaml` y workflow de despliegue con staging automático y producción con aprobación manual.
+2. Firebase Hosting con cabeceras de seguridad, `/health`, `security.txt` y guía `docs/DEPLOY.md` (dominio, HTTPS, UptimeRobot).
+3. `go build`, `go vet` y `go test ./...` pasan; nada desplegado: faltan cuentas, claves, dominio y probar la imagen con Docker.

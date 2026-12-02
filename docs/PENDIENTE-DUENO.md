@@ -44,3 +44,10 @@
 - Marca el check `ci` como obligatorio en la protección de rama (Settings → Branches) para bloquear el merge si algo falla.
 - `scripts/selfscan.sh` exige nota A del propio sitio desplegado; hasta desplegar staging no se puede verificar.
 - Tests SQL con Postgres: el job `postgres` de CI los corre con `TEST_DATABASE_URL`; localmente sigue pendiente.
+
+## Fase 9 — Despliegue (nada desplegado)
+- Docker no está instalado: el `backend/Dockerfile` no se construyó localmente (`docker build -f backend/Dockerfile backend`).
+- Crear cuentas: Fly.io (o Render), Firebase (proyectos `shieldscan-staging` y `shieldscan-prod`), UptimeRobot, dominio.
+- Reemplazar `shieldscan.example` en `fly.toml`, `firebase.json` (CSP `connect-src`) y `security.txt`.
+- GitHub: crear entornos `staging` y `production` (con revisores obligatorios) y los secretos `FLY_API_TOKEN`, `FIREBASE_SA_STAGING`, `FIREBASE_SA_PROD`.
+- Confirmar `go.mod`/migraciones: la API aún no ejecuta `goose` al arrancar; aplicar migraciones como paso de release.
