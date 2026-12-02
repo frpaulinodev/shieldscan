@@ -22,7 +22,7 @@ func (RedirectCheck) Run(ctx context.Context, t *Target) []Finding {
 	loc := r.Header.Get("Location")
 	r.Body.Close()
 	if r.StatusCode >= 300 && r.StatusCode < 400 && strings.HasPrefix(loc, "https://") {
-		return []Finding{{"redirect", "Redirección a HTTPS", "ok", "HTTP redirige a HTTPS.", ""}}
+		return []Finding{{ID: "redirect", Title: "Redirección a HTTPS", Severity: "ok", Detail: "HTTP redirige a HTTPS.", Fix: ""}}
 	}
-	return []Finding{{"redirect", "Redirección a HTTPS", "medium", "La versión HTTP no redirige a HTTPS.", "Configura un redirect 301 de http:// a https://."}}
+	return []Finding{{ID: "redirect", Title: "Redirección a HTTPS", Severity: "medium", Detail: "La versión HTTP no redirige a HTTPS.", Fix: "Configura un redirect 301 de http:// a https://."}}
 }

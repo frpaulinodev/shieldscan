@@ -3,6 +3,7 @@ package scanner
 import (
 	"context"
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"net/url"
@@ -25,6 +26,7 @@ type Target struct {
 type Response struct {
 	Header  http.Header
 	Cookies []*http.Cookie
+	Body    []byte // hasta 512 KB
 }
 
 func NewTarget(raw string) (*Target, error) {
@@ -51,8 +53,9 @@ func (t *Target) Fetch(ctx context.Context) (*Response, error) {
 			if err != nil {
 				return nil, err
 			}
+			body, _ := io.ReadAll(io.LimitReader(r.Body, 512<<10))
 			r.Body.Close()
-			return &Response{Header: r.Header, Cookies: r.Cookies()}, nil
+			return &Response{Header: r.Header, Cookies: r.Cookies(), Body: body}, nil
 		}
 		t.resp, t.err = get("https://" + t.Host + t.URL.EscapedPath())
 		if t.err != nil {

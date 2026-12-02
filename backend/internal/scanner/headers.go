@@ -31,9 +31,9 @@ func headerFindings(h http.Header) []Finding {
 	var f []Finding
 	for _, hd := range securityHeaders {
 		if h.Get(hd.name) != "" {
-			f = append(f, Finding{"hdr-" + hd.name, hd.name, "ok", "Presente.", ""})
+			f = append(f, Finding{ID: "hdr-" + hd.name, Title: hd.name, Severity: "ok", Detail: "Presente.", Fix: ""})
 		} else {
-			f = append(f, Finding{"hdr-" + hd.name, hd.name, hd.sev, "Falta esta cabecera.", hd.fix})
+			f = append(f, Finding{ID: "hdr-" + hd.name, Title: hd.name, Severity: hd.sev, Detail: "Falta esta cabecera.", Fix: hd.fix})
 		}
 	}
 	return f
@@ -50,7 +50,7 @@ func (LeakCheck) Run(ctx context.Context, t *Target) []Finding {
 		return nil
 	}
 	if s := r.Header.Get("Server") + r.Header.Get("X-Powered-By"); strings.ContainsAny(s, "0123456789") {
-		return []Finding{{"leak", "Versión del servidor expuesta", "low", "Revela: " + s, "Oculta versiones (server_tokens off / quitar X-Powered-By)."}}
+		return []Finding{{ID: "leak", Title: "Versión del servidor expuesta", Severity: "low", Detail: "Revela: " + s, Fix: "Oculta versiones (server_tokens off / quitar X-Powered-By)."}}
 	}
 	return nil
 }

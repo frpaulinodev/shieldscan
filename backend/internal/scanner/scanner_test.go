@@ -58,7 +58,7 @@ func TestHeaderFindings(t *testing.T) {
 
 func TestCookieFindings(t *testing.T) {
 	fs := cookieFindings([]*http.Cookie{{Name: "a"}, {Name: "b", Secure: true, HttpOnly: true}})
-	if len(fs) != 1 || fs[0].ID != "cookie-a" {
+	if len(fs) != 3 || fs[0].ID != "cookie-a" {
 		t.Fatalf("inesperado: %+v", fs)
 	}
 }

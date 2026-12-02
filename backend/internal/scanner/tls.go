@@ -19,7 +19,7 @@ func (TLSCheck) Run(ctx context.Context, t *Target) []Finding {
 	}
 	conn, err := d.DialContext(ctx, "tcp", net.JoinHostPort(t.Host, "443"))
 	if err != nil {
-		return []Finding{{"tls", "Certificado SSL/TLS", "high", "No hay HTTPS válido: " + err.Error(), "Instala un certificado gratuito (Let's Encrypt)."}}
+		return []Finding{{ID: "tls", Title: "Certificado SSL/TLS", Severity: "high", Detail: "No hay HTTPS válido: " + err.Error(), Fix: "Instala un certificado gratuito (Let's Encrypt)."}}
 	}
 	st := conn.(*tls.Conn).ConnectionState()
 	conn.Close()
@@ -31,16 +31,16 @@ func tlsFindings(notAfter time.Time, version uint16) []Finding {
 	days := int(time.Until(notAfter).Hours() / 24)
 	switch {
 	case time.Until(notAfter) < 0:
-		f = append(f, Finding{"cert", "Vencimiento del certificado", "high", "El certificado está vencido.", "Renueva el certificado."})
+		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "high", Detail: "El certificado está vencido.", Fix: "Renueva el certificado."})
 	case days < 15:
-		f = append(f, Finding{"cert", "Vencimiento del certificado", "medium", fmt.Sprintf("Vence en %d días.", days), "Activa la renovación automática."})
+		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "medium", Detail: fmt.Sprintf("Vence en %d días.", days), Fix: "Activa la renovación automática."})
 	default:
-		f = append(f, Finding{"cert", "Vencimiento del certificado", "ok", fmt.Sprintf("Válido por %d días más.", days), ""})
+		f = append(f, Finding{ID: "cert", Title: "Vencimiento del certificado", Severity: "ok", Detail: fmt.Sprintf("Válido por %d días más.", days), Fix: ""})
 	}
 	if version < tls.VersionTLS12 {
-		f = append(f, Finding{"tlsver", "Versión de TLS", "high", "Usa TLS antiguo (<1.2).", "Desactiva TLS 1.0/1.1."})
+		f = append(f, Finding{ID: "tlsver", Title: "Versión de TLS", Severity: "high", Detail: "Usa TLS antiguo (<1.2).", Fix: "Desactiva TLS 1.0/1.1."})
 	} else {
-		f = append(f, Finding{"tlsver", "Versión de TLS", "ok", "Usa TLS 1.2 o superior.", ""})
+		f = append(f, Finding{ID: "tlsver", Title: "Versión de TLS", Severity: "ok", Detail: "Usa TLS 1.2 o superior.", Fix: ""})
 	}
 	return f
 }

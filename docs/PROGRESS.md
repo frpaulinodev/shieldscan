@@ -36,3 +36,13 @@
 - [x] `go vet ./...`, `gofmt -l .` y `go test ./...` pasan en `backend/` (auth, config, httpapi, scanner, store)
 - [x] fix: `server.go` no compilaba (cadena multilínea en `security.txt`); `tlsFindings` marcaba "vence en 0 días" un certificado ya vencido por truncar a días
 - [ ] `go test -race` y `flutter test/analyze`: no se pudieron ejecutar (sin gcc/cgo ni Flutter en el PATH), ver `docs/PENDIENTE-DUENO.md`
+
+## Fase 4 — Nuevas funciones del escáner (solo chequeos; ver pendientes)
+- [x] Chequeos pasivos: SPF, DMARC, CAA, DNSSEC (DoH), security.txt, contenido mixto, SameSite, calidad de CSP (unsafe-inline y `*`), cadena/emisor del certificado
+- [x] Cada hallazgo no-OK lleva `guides` (Nginx, Apache, Cloudflare, Vercel, WordPress) y `docs`; `go vet` y `go test ./...` pasan
+- [ ] Pendiente (fuera de "lo esencial"): historial con fl_chart, PDF, worker de monitoreo + email, badge SVG, mostrar `guides` en Flutter
+
+**Resumen:**
+1. Nueve chequeos pasivos nuevos, cada uno como `Check` independiente registrado en `DefaultChecks`.
+2. Guías de arreglo por plataforma y enlace a docs vía `Enrich`; `Finding` pasó a literales con campos nombrados.
+3. Tests unitarios sin red (DoH con `httptest`); producto (PDF, monitoreo, badge, gráfico) queda para la siguiente iteración.

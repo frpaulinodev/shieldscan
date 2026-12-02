@@ -13,6 +13,9 @@ type Finding struct {
 	Severity string `json:"severity"` // ok | low | medium | high
 	Detail   string `json:"detail"`
 	Fix      string `json:"fix,omitempty"`
+	// Guides: cómo arreglarlo por plataforma (nginx, apache, cloudflare, vercel, wordpress).
+	Guides map[string]string `json:"guides,omitempty"`
+	Docs   string            `json:"docs,omitempty"`
 }
 
 type Report struct {
@@ -32,7 +35,7 @@ type Check interface {
 
 // DefaultChecks devuelve los chequeos activos, en orden.
 func DefaultChecks() []Check {
-	return []Check{RedirectCheck{}, TLSCheck{}, HeadersCheck{}, LeakCheck{}, CookiesCheck{}}
+	return []Check{RedirectCheck{}, TLSCheck{}, HeadersCheck{}, LeakCheck{}, CookiesCheck{}, CSPCheck{}, MixedContentCheck{}, SecurityTxtCheck{}, DNSCheck{}, ChainCheck{}}
 }
 
 var penalty = map[string]int{"ok": 0, "low": 4, "medium": 10, "high": 20}
@@ -53,6 +56,7 @@ func Scan(ctx context.Context, raw string, checks []Check) (*Report, error) {
 	if _, err := t.Fetch(ctx); err != nil {
 		return nil, errors.New("el sitio no respondió")
 	}
+	all = Enrich(all)
 	score, grade := Score(all)
 	return &Report{URL: t.URL.String(), Score: score, Grade: grade, ScannedAt: time.Now().UTC(), Findings: all}, nil
 }
