@@ -11,16 +11,18 @@ import (
 	"sync"
 	"time"
 
+	"shieldscan/internal/auth"
 	"shieldscan/internal/config"
 	"shieldscan/internal/scanner"
 )
 
 type Server struct {
-	cfg    config.Config
-	checks []scanner.Check
-	lim    *limiter
-	badges BadgeSource
-	scan   scanFunc // inyectable en tests
+	cfg      config.Config
+	checks   []scanner.Check
+	lim      *limiter
+	badges   BadgeSource
+	accounts AccountStore
+	scan     scanFunc // inyectable en tests
 }
 
 type scanFunc func(ctx context.Context, raw string, checks []scanner.Check) (*scanner.Report, error)
@@ -37,6 +39,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/scan", s.handleScan)
 	mux.HandleFunc("POST /api/report", s.handleReport)
 	mux.HandleFunc("GET /badge/{host}", s.handleBadge)
+	mux.HandleFunc("GET /api/account/export", s.handleExport)
+	mux.Handle("DELETE /api/account", auth.CSRF(http.HandlerFunc(s.handleDeleteAccount)))
 	return s.logging(s.secureHeaders(s.cors(mux)))
 }
 
@@ -85,9 +89,10 @@ func (s *Server) cors(next http.Handler) http.Handler {
 		case o != "" && o == s.cfg.AllowOrigin:
 			w.Header().Set("Access-Control-Allow-Origin", o)
 			w.Header().Add("Vary", "Origin")
+			w.Header().Set("Access-Control-Allow-Credentials", "true")
 		}
 		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, X-Api-Key, X-CSRF-Token")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
 		if r.Method == http.MethodOptions {
 			w.WriteHeader(http.StatusNoContent)
 			return

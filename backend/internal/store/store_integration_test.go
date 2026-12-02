@@ -113,3 +113,28 @@ func TestMonitorsAndBadge(t *testing.T) {
 		t.Fatalf("la corrida fallida no debe crear escaneos: %d", n)
 	}
 }
+
+func TestConsentExportDelete(t *testing.T) {
+	s, ctx := testStore(t), context.Background()
+	email := time.Now().Format("150405.000000") + "@c.dev"
+	if _, err := s.CreateUserWithConsent(ctx, email, "h", false, time.Now()); err != ErrTermsNotAccepted {
+		t.Fatalf("sin aceptar debe fallar: %v", err)
+	}
+	uid, err := s.CreateUserWithConsent(ctx, email, "h", true, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.SaveScan(ctx, uid, "example.com", 90, "A", []byte("[]")); err != nil {
+		t.Fatal(err)
+	}
+	e, err := s.ExportUser(ctx, uid)
+	if err != nil || e.Email != email || len(e.Scans) != 1 || e.TermsVersion != TermsVersion || e.TermsAcceptedAt == nil {
+		t.Fatalf("export: %+v %v", e, err)
+	}
+	if err := s.DeleteUser(ctx, uid); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.ExportUser(ctx, uid); err != ErrNotFound {
+		t.Fatalf("tras borrar: %v", err)
+	}
+}
