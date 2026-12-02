@@ -1,6 +1,9 @@
 package config
 
-import "testing"
+import (
+	"testing"
+	"time"
+)
 
 func TestLoadDefaultsAndEnv(t *testing.T) {
 	t.Setenv("PORT", "")
@@ -26,5 +29,18 @@ func TestProductionNeverWildcardCORS(t *testing.T) {
 	t.Setenv("ALLOW_ORIGIN", "https://app.example")
 	if c := Load(); c.AllowOrigin != "https://app.example" {
 		t.Fatalf("origen explícito ignorado: %q", c.AllowOrigin)
+	}
+}
+
+func TestMonitorIntervalAndKeys(t *testing.T) {
+	t.Setenv("MONITOR_INTERVAL", "30s") // menor a 1 min: se ignora
+	t.Setenv("SHIELDSCAN_AGENCY_KEY", "ak")
+	c := Load()
+	if c.MonitorInterval != 15*time.Minute || c.AgencyKey != "ak" {
+		t.Fatalf("%v %q", c.MonitorInterval, c.AgencyKey)
+	}
+	t.Setenv("MONITOR_INTERVAL", "1h")
+	if Load().MonitorInterval != time.Hour {
+		t.Fatal("1h debe aceptarse")
 	}
 }

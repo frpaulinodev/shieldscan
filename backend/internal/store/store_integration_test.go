@@ -56,3 +56,60 @@ func TestScansCleanupAndDelete(t *testing.T) {
 		t.Fatalf("esperaba ErrNotFound, got %v", err)
 	}
 }
+
+func TestMonitorsAndBadge(t *testing.T) {
+	s, ctx := testStore(t), context.Background()
+	uid, err := s.CreateUser(ctx, "mon"+time.Now().Format("150405.000000")+"@t.dev", "hash")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.DeleteUser(ctx, uid)
+	host := "mon" + time.Now().Format("150405000000") + ".example.com"
+	var id string
+	if err := s.db.QueryRowContext(ctx,
+		`INSERT INTO monitors (user_id, target_host, frequency, alert_email) VALUES ($1,$2,'daily','a@t.dev') RETURNING id`,
+		uid, host).Scan(&id); err != nil {
+		t.Fatal(err)
+	}
+	has := func(ms []Monitor) bool {
+		for _, m := range ms {
+			if m.ID == id {
+				return true
+			}
+		}
+		return false
+	}
+	now := time.Now()
+	if ms, err := s.DueMonitors(ctx, now, 1000); err != nil || !has(ms) {
+		t.Fatalf("un monitor nuevo debe estar vencido: %v", err)
+	}
+	if _, ok, _ := s.PreviousScore(ctx, uid, host); ok {
+		t.Fatal("aún no hay nota previa")
+	}
+	if g, ok, _ := s.PublicGrade(ctx, host); ok {
+		t.Fatalf("sin escaneos no hay badge: %q", g)
+	}
+	m := Monitor{ID: id, UserID: uid, Host: host}
+	if err := s.RecordRun(ctx, m, 77, "C", []byte("[]"), true, now); err != nil {
+		t.Fatal(err)
+	}
+	if n, ok, err := s.PreviousScore(ctx, uid, host); err != nil || !ok || n != 77 {
+		t.Fatalf("nota previa: %d %v %v", n, ok, err)
+	}
+	if g, ok, err := s.PublicGrade(ctx, host); err != nil || !ok || g != "C" {
+		t.Fatalf("badge: %q %v %v", g, ok, err)
+	}
+	if ms, _ := s.DueMonitors(ctx, now.Add(time.Hour), 1000); has(ms) {
+		t.Fatal("un monitor diario recién corrido no debe estar vencido")
+	}
+	if ms, _ := s.DueMonitors(ctx, now.Add(25*time.Hour), 1000); !has(ms) {
+		t.Fatal("un monitor diario debe vencer a las 24 h")
+	}
+	// Un escaneo fallido solo marca la corrida y no crea filas en scans.
+	if err := s.RecordRun(ctx, m, 0, "", nil, false, now.Add(26*time.Hour)); err != nil {
+		t.Fatal(err)
+	}
+	if n, _, _ := s.PreviousScore(ctx, uid, host); n != 77 {
+		t.Fatalf("la corrida fallida no debe crear escaneos: %d", n)
+	}
+}
