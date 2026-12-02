@@ -36,3 +36,11 @@
 - Aplicar la migración `00003_terms.sql` en tu base de datos.
 - Exportar/borrar cuenta desde Flutter necesita el login real (cookie `ss_session` con `credentials` en web y token CSRF); hoy sin sesión muestra "Inicia sesión".
 - Tests SQL de `account` con Postgres: `TEST_DATABASE_URL=... go test -tags integration ./internal/store`.
+
+## Fase 8 — Pruebas
+- `-race` no se pudo ejecutar localmente (sin gcc en Windows); sí corre en CI (ubuntu). Instala MinGW/gcc si quieres correrlo en tu PC.
+- k6 no está instalado: `loadtest/k6.js` está listo (`k6 run -e BASE_URL=... loadtest/k6.js`, umbral p95 < 3 s). Ejecútalo contra staging, no producción.
+- Playwright (`e2e/`): necesita `npm install` y una URL de staging. En GitHub define las variables `STAGING_URL`, `API_STAGING_URL` y `STAGING_HOST` para activar el job `e2e-staging` (k6 + Playwright + autoescaneo).
+- Marca el check `ci` como obligatorio en la protección de rama (Settings → Branches) para bloquear el merge si algo falla.
+- `scripts/selfscan.sh` exige nota A del propio sitio desplegado; hasta desplegar staging no se puede verificar.
+- Tests SQL con Postgres: el job `postgres` de CI los corre con `TEST_DATABASE_URL`; localmente sigue pendiente.

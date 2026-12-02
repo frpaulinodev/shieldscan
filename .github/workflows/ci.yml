@@ -1,4 +1,4 @@
-# ShieldScan · by FR · FRPROGRAMITY
+# by FR · FRPROGRAMITY — en cada PR: lint, tests, build y escaneo de seguridad. Marcar "ci" como check requerido en la rama protegida.
 name: ci
 on: [pull_request, push]
 jobs:
@@ -10,9 +10,30 @@ jobs:
       - uses: actions/setup-go@v5
         with: { go-version-file: backend/go.mod }
       - run: go vet ./... && test -z "$(gofmt -l .)"
-      - run: go test -race ./...
+      - run: go build ./...
+      - run: go test -race -coverprofile=cover.out ./...
+      - name: Cobertura >= 80 % en scanner y billing
+        run: |
+          for p in scanner billing; do
+            c=$(go test -cover ./internal/$p | sed -n 's/.*coverage: \([0-9.]*\)%.*/\1/p')
+            echo "$p: $c %"; awk -v c="$c" 'BEGIN{exit !(c>=80)}'
+          done
       - run: go install github.com/securego/gosec/v2/cmd/gosec@latest && gosec -severity high ./...
       - run: go install golang.org/x/vuln/cmd/govulncheck@latest && govulncheck ./...
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: test, POSTGRES_DB: shieldscan_test }
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: backend/go.mod }
+      - run: cd backend && go test -tags integration ./internal/store
+        env: { TEST_DATABASE_URL: 'postgres://postgres:test@localhost:5432/shieldscan_test?sslmode=disable' }
   app:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
@@ -21,3 +42,19 @@ jobs:
       - uses: subosito/flutter-action@v2
         with: { channel: stable }
       - run: flutter pub get && flutter analyze && flutter test
+      - run: flutter build web
+  e2e-staging:
+    # Solo si el dueño define la variable STAGING_URL (Settings → Variables).
+    if: ${{ vars.STAGING_URL != '' }}
+    runs-on: ubuntu-latest
+    needs: [backend, app]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cd e2e && npm install && npx playwright install --with-deps chromium && npx playwright test
+        env: { STAGING_URL: '${{ vars.STAGING_URL }}' }
+      - uses: grafana/setup-k6-action@v1
+      - run: k6 run -e BASE_URL=${{ vars.API_STAGING_URL }} loadtest/k6.js
+      - run: sh scripts/selfscan.sh
+        env: { API_URL: '${{ vars.API_STAGING_URL }}', SELF_HOST: '${{ vars.STAGING_HOST }}' }
