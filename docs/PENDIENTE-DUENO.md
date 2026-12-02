@@ -63,3 +63,7 @@
 ## Fase 11
 - Definir en GitHub las variables `STAGING_API_URL` y `SELF_HOST` y la etiqueta `security` para que el autoescaneo semanal abra issues.
 - Activar Dependabot en la configuración del repositorio (necesita push a GitHub).
+
+## Fase 12
+- Grabar el GIF de demo (app corriendo) y añadirlo al README; sustituir las capturas de golden por capturas reales si se desea.
+- Añadir enlace a la demo en `docs/PORTFOLIO.md` tras el despliegue.

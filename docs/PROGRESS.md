@@ -171,3 +171,15 @@ Plan / estado:
 3. `go vet`, `gofmt`, `go test ./...`, `flutter analyze` (0) y `flutter test` (58) pasan; pendiente: push, variables `STAGING_API_URL`/`SELF_HOST`.
 
 **Auto-revisión:** (1) única función Go >50 líneas refactorizada; quedan 2 `build()` de Flutter (anotado en DECISIONS); (2) pantallas con carga/error/vacío ya cubiertas; (3) textos de arreglo revisados en fases previas; (4) sin código nuevo que requiera tests (solo CI/config; PDF cubierto por tests existentes); (5) mejoras: extraer widgets de `result_page`/`app_shell`, i18n inglés, panel interno de KPIs.
+
+## Fase 12 — Documentación y portafolio
+- [x] `README.md` actualizado: capturas (`docs/img`), arquitectura en Mermaid, stack y cómo correrlo
+- [x] `docs/PORTFOLIO.md`: problema, solución, stack, retos (SSRF, pagos, monitoreo), métricas y demo
+- [x] `docs/ARCHITECTURE.md`: flujo request → scanner → store → worker → email
+- [x] `CHANGELOG.md` 0.12.0
+- Sin ejecutar (ver PENDIENTE-DUENO): GIF de demo y enlace a la demo (requieren app desplegada/corriendo).
+
+**Resumen (3 líneas):**
+1. README con capturas, diagrama Mermaid, stack y comandos `make`; nuevos `docs/ARCHITECTURE.md` y `docs/PORTFOLIO.md`.
+2. Solo documentación: `go vet` y `go test ./...` pasan; Flutter sin cambios.
+3. Pendiente del dueño: GIF de demo y enlace a la demo desplegada.

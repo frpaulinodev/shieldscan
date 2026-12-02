@@ -1,6 +1,10 @@
 # Changelog · ShieldScan · by FR · FRPROGRAMITY
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado semántico.
 
+## [0.12.0] - 2026-12-02
+### Añadido
+- README renovado (capturas, diagrama Mermaid, stack, cómo correrlo), `docs/ARCHITECTURE.md` y `docs/PORTFOLIO.md`.
+
 ## [0.11.0] - 2026-12-02
 ### Añadido
 - Dependabot semanal (Go, pub, GitHub Actions, Docker) en `.github/dependabot.yml`.
