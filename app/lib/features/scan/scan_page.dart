@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
 import '../../core/api_client.dart';
+import '../history/history_chart.dart';
+import '../history/history_store.dart';
 import '../legal/legal.dart';
 import 'finding_guides.dart';
 
@@ -24,6 +26,14 @@ class _ScanPageState extends State<ScanPage> {
     setState(() { _loading = true; _error = null; _report = null; });
     try {
       final res = await ApiClient.scan(_ctrl.text.trim());
+      if (res.ok) {
+        HistoryStore.instance.add(ScanEntry(
+          host: _ctrl.text.trim(),
+          score: (res.data['score'] as num).toInt(),
+          grade: res.data['grade'] as String,
+          at: DateTime.now(),
+        ));
+      }
       setState(() => res.ok ? _report = res.data : _error = res.data['error']);
     } catch (_) {
       setState(() => _error = 'No se pudo conectar con el servidor.');
@@ -106,6 +116,10 @@ class _ScanPageState extends State<ScanPage> {
           ]),
         ),
       ),
+      const SizedBox(height: 24),
+      Text('Evolución de la nota', style: Theme.of(context).textTheme.titleMedium),
+      const SizedBox(height: 8),
+      HistoryChart(entries: HistoryStore.instance.forHost(_ctrl.text.trim())),
       const SizedBox(height: 24),
       for (final f in r['findings'])
         Card(
