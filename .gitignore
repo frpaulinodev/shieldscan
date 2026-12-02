@@ -1,0 +1,5 @@
+backend/bin/
+app/build/
+.dart_tool/
+.env
+logs/
