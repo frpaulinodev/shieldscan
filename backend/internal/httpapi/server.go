@@ -3,7 +3,6 @@ package httpapi
 
 import (
 	"context"
-	"crypto/subtle"
 	"encoding/json"
 	"log/slog"
 	"net"
@@ -20,10 +19,14 @@ type Server struct {
 	cfg    config.Config
 	checks []scanner.Check
 	lim    *limiter
+	badges BadgeSource
+	scan   scanFunc // inyectable en tests
 }
 
+type scanFunc func(ctx context.Context, raw string, checks []scanner.Check) (*scanner.Report, error)
+
 func New(cfg config.Config, checks []scanner.Check) *Server {
-	return &Server{cfg: cfg, checks: checks, lim: newLimiter()}
+	return &Server{cfg: cfg, checks: checks, lim: newLimiter(), scan: scanner.Scan}
 }
 
 // Handler devuelve el router con middleware aplicado.
@@ -32,6 +35,8 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("ok")) })
 	mux.HandleFunc("GET /.well-known/security.txt", handleSecurityTxt)
 	mux.HandleFunc("POST /api/scan", s.handleScan)
+	mux.HandleFunc("POST /api/report", s.handleReport)
+	mux.HandleFunc("GET /badge/{host}", s.handleBadge)
 	return s.logging(s.secureHeaders(s.cors(mux)))
 }
 
@@ -47,8 +52,7 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 
 func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 	ip, _, _ := net.SplitHostPort(r.RemoteAddr)
-	pro := s.cfg.ProKey != "" && subtle.ConstantTimeCompare([]byte(r.Header.Get("X-Api-Key")), []byte(s.cfg.ProKey)) == 1
-	if !pro {
+	if s.plan(r) == planFree {
 		if ok, wait := s.lim.allow(ip, s.cfg.FreeDailyMax); !ok {
 			w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
 			writeError(w, http.StatusTooManyRequests, "Límite gratis de 3 escaneos/día. Pásate a Pro.")
@@ -64,7 +68,7 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 30*time.Second)
 	defer cancel()
-	rep, err := scanner.Scan(ctx, body.URL, s.checks)
+	rep, err := s.scan(ctx, body.URL, s.checks)
 	if err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return

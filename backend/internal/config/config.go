@@ -4,6 +4,7 @@ package config
 import (
 	"os"
 	"strconv"
+	"time"
 )
 
 type Config struct {
@@ -13,6 +14,12 @@ type Config struct {
 	AllowOrigin  string
 	LogLevel     string
 	Env          string // development | production
+
+	AgencyKey       string // temporal hasta tener auth + Stripe
+	DatabaseURL     string
+	ResendKey       string
+	MailFrom        string
+	MonitorInterval time.Duration
 }
 
 func Load() Config {
@@ -28,6 +35,12 @@ func Load() Config {
 		AllowOrigin:  get("ALLOW_ORIGIN", def),
 		LogLevel:     get("LOG_LEVEL", "info"),
 		Env:          env,
+
+		AgencyKey:       os.Getenv("SHIELDSCAN_AGENCY_KEY"),
+		DatabaseURL:     os.Getenv("DATABASE_URL"),
+		ResendKey:       os.Getenv("RESEND_API_KEY"),
+		MailFrom:        get("MAIL_FROM", "ShieldScan <alertas@shieldscan.example>"),
+		MonitorInterval: getDuration("MONITOR_INTERVAL", 15*time.Minute),
 	}
 	if env == "production" && cfg.AllowOrigin == "*" {
 		cfg.AllowOrigin = ""
@@ -45,6 +58,13 @@ func get(k, def string) string {
 func getInt(k string, def int) int {
 	if n, err := strconv.Atoi(os.Getenv(k)); err == nil && n > 0 {
 		return n
+	}
+	return def
+}
+
+func getDuration(k string, def time.Duration) time.Duration {
+	if d, err := time.ParseDuration(os.Getenv(k)); err == nil && d >= time.Minute {
+		return d
 	}
 	return def
 }
