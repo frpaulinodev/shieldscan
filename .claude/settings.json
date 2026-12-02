@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Read", "Edit", "Write", "Glob", "Grep",
+      "Bash(go:*)", "Bash(gofmt:*)", "Bash(gosec:*)", "Bash(govulncheck:*)", "Bash(goose:*)",
+      "Bash(flutter:*)", "Bash(dart:*)",
+      "Bash(make:*)", "Bash(npm:*)", "Bash(npx:*)", "Bash(k6:*)", "Bash(docker build:*)",
+      "Bash(git init:*)", "Bash(git add:*)", "Bash(git commit:*)", "Bash(git status:*)",
+      "Bash(git diff:*)", "Bash(git log:*)", "Bash(git checkout:*)", "Bash(git branch:*)",
+      "Bash(mkdir:*)", "Bash(ls:*)", "Bash(cat:*)", "Bash(mv:*)", "Bash(cp:*)", "Bash(touch:*)"
+    ],
+    "deny": [
+      "Bash(git push:*)", "Bash(rm -rf:*)", "Bash(sudo:*)",
+      "Bash(fly deploy:*)", "Bash(flyctl deploy:*)", "Bash(firebase deploy:*)", "Bash(stripe:*)",
+      "Read(./.env)", "Read(./.env.*)"
+    ]
+  }
+}
