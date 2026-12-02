@@ -138,3 +138,23 @@ func TestConsentExportDelete(t *testing.T) {
 		t.Fatalf("tras borrar: %v", err)
 	}
 }
+
+func TestImpactIntegration(t *testing.T) {
+	s := testStore(t)
+	ctx := context.Background()
+	before, err := s.ImpactTotals(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := "test-host-hash-" + time.Now().Format(time.RFC3339Nano)
+	for _, sc := range []int{50, 70, 90} { // sube dos veces: se cuenta una sola mejora
+		if err := s.RecordImpact(ctx, h, sc, 3); err != nil {
+			t.Fatal(err)
+		}
+	}
+	after, _ := s.ImpactTotals(ctx)
+	if after.ScansTotal-before.ScansTotal != 3 || after.FindingsDetected-before.FindingsDetected != 9 ||
+		after.SitesImproved-before.SitesImproved != 1 {
+		t.Fatalf("totales inesperados: %+v -> %+v", before, after)
+	}
+}

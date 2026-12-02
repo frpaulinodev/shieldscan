@@ -60,6 +60,7 @@ func startData(ctx context.Context, cfg config.Config, checks []scanner.Check, a
 	st := store.New(db)
 	api.SetBadgeSource(st)
 	api.SetAccountStore(st)
+	api.SetImpactSource(st, cfg.IPSalt)
 
 	var mail mailer.Sender = mailer.LogSender{}
 	if cfg.ResendKey != "" {

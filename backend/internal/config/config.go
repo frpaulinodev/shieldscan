@@ -20,6 +20,7 @@ type Config struct {
 	ResendKey       string
 	MailFrom        string
 	MonitorInterval time.Duration
+	IPSalt          string // sal para hashear IPs y dominios (contadores de impacto)
 }
 
 func Load() Config {
@@ -40,6 +41,7 @@ func Load() Config {
 		DatabaseURL:     os.Getenv("DATABASE_URL"),
 		ResendKey:       os.Getenv("RESEND_API_KEY"),
 		MailFrom:        get("MAIL_FROM", "ShieldScan <alertas@shieldscan.example>"),
+		IPSalt:          get("IP_HASH_SALT", "dev-salt-change-me"),
 		MonitorInterval: getDuration("MONITOR_INTERVAL", 15*time.Minute),
 	}
 	if env == "production" && cfg.AllowOrigin == "*" {

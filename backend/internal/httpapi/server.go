@@ -7,7 +7,9 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -17,12 +19,14 @@ import (
 )
 
 type Server struct {
-	cfg      config.Config
-	checks   []scanner.Check
-	lim      *limiter
-	badges   BadgeSource
-	accounts AccountStore
-	scan     scanFunc // inyectable en tests
+	cfg        config.Config
+	checks     []scanner.Check
+	lim        *limiter
+	badges     BadgeSource
+	accounts   AccountStore
+	impact     ImpactSource
+	impactSalt string
+	scan       scanFunc // inyectable en tests
 }
 
 type scanFunc func(ctx context.Context, raw string, checks []scanner.Check) (*scanner.Report, error)
@@ -38,6 +42,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /.well-known/security.txt", handleSecurityTxt)
 	mux.HandleFunc("POST /api/scan", s.handleScan)
 	mux.HandleFunc("POST /api/report", s.handleReport)
+	mux.HandleFunc("GET /api/impact", s.handleImpact)
 	mux.HandleFunc("GET /badge/{host}", s.handleBadge)
 	mux.HandleFunc("GET /api/account/export", s.handleExport)
 	mux.Handle("DELETE /api/account", auth.CSRF(http.HandlerFunc(s.handleDeleteAccount)))
@@ -77,7 +82,18 @@ func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
+	if h := hostOf(rep.URL); h != "" {
+		s.recordImpact(ctx, h, rep.Score, len(rep.Findings))
+	}
 	writeJSON(w, http.StatusOK, rep)
+}
+
+func hostOf(raw string) string {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return strings.ToLower(u.Hostname())
 }
 
 func (s *Server) cors(next http.Handler) http.Handler {
