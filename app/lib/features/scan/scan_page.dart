@@ -1,9 +1,11 @@
+// ignore_for_file: deprecated_member_use
 // Pantalla de escaneo y resultado. by FR · FRPROGRAMITY
 import 'package:flutter/material.dart';
 import 'package:percent_indicator/circular_percent_indicator.dart';
 
 import '../../core/api_client.dart';
 import '../legal/legal.dart';
+import 'finding_guides.dart';
 
 class ScanPage extends StatefulWidget {
   const ScanPage({super.key});
@@ -111,12 +113,15 @@ class _ScanPageState extends State<ScanPage> {
             leading: Icon(f['severity'] == 'ok' ? Icons.check_circle : Icons.warning_rounded, color: _sev(f['severity'])),
             title: Text(f['title']),
             subtitle: Text(f['detail']),
+            expandedCrossAxisAlignment: CrossAxisAlignment.start,
+            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             children: [
               if (f['fix'] != null)
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: SelectableText('Cómo arreglarlo: ${f['fix']}', style: const TextStyle(color: Color(0xFF9FB3FF))),
                 ),
+              FindingGuides(guides: sortedGuides(f['guides']), docs: f['docs'] as String?),
             ],
           ),
         ),
