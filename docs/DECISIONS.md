@@ -9,3 +9,6 @@
 
 ## Flutter: material.dart vs material_ui
 Flutter 3.50 depriva `package:flutter/material.dart`, pero `google_fonts` 6.x devuelve `TextTheme` de `flutter/material` y no compila con `material_ui`. Se mantiene `material.dart` con `ignore_for_file: deprecated_member_use` hasta que `google_fonts` migre.
+
+## Fase 5: diseño
+Se mantuvo `ThemeData` con `ThemeExtension` (`ShieldTokens`) para severidades y glow. Texto sobre el color primario usa `#0B1020` en ambos modos (contraste AA). Los botones de texto usan el color de texto, no el primario, por contraste en modo claro. Goldens con fuente de prueba para que no dependan de la red.

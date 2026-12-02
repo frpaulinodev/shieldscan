@@ -1,7 +1,8 @@
 // ignore_for_file: deprecated_member_use
 // Guías de arreglo por plataforma de un hallazgo. by FR · FRPROGRAMITY
-import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
+
+import '../../core/widgets/components.dart';
 
 const guideOrder = ['nginx', 'apache', 'cloudflare', 'vercel', 'wordpress'];
 const guideLabels = {
@@ -21,33 +22,6 @@ List<MapEntry<String, String>> sortedGuides(Object? raw) {
   };
   final keys = [...guideOrder.where(m.containsKey), ...m.keys.where((k) => !guideOrder.contains(k))];
   return [for (final k in keys) MapEntry(k, m[k]!)];
-}
-
-/// Bloque de código monoespaciado con botón de copiar.
-class CodeSnippet extends StatelessWidget {
-  const CodeSnippet(this.code, {super.key});
-  final String code;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        width: double.infinity,
-        padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-        decoration: BoxDecoration(color: Colors.black26, borderRadius: BorderRadius.circular(10)),
-        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: SelectableText(code, style: const TextStyle(fontFamily: 'monospace', fontSize: 13))),
-          IconButton(
-            tooltip: 'Copiar',
-            icon: const Icon(Icons.copy, size: 18),
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: code));
-              if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                    .showSnackBar(const SnackBar(content: Text('Copiado'), duration: Duration(seconds: 1)));
-              }
-            },
-          ),
-        ]),
-      );
 }
 
 /// Pestañas (Nginx, Apache…) con el arreglo de cada plataforma + enlace a docs.
@@ -83,7 +57,7 @@ class FindingGuides extends StatelessWidget {
       if (docs != null && docs!.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: SelectableText('Documentación: $docs', style: const TextStyle(color: Color(0xFF9FB3FF))),
+          child: SelectableText('Documentación: $docs', style: const TextStyle(decoration: TextDecoration.underline)),
         ),
     ]);
   }

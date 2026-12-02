@@ -1,22 +1,45 @@
 // ignore_for_file: deprecated_member_use
 // Pie de página y textos legales. by FR · FRPROGRAMITY
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+
+const legalNotice = 'Plantilla generada; revisar con un abogado antes de lanzar.';
 
 class AppFooter extends StatelessWidget {
   const AppFooter({super.key});
   @override
-  Widget build(BuildContext context) => Column(children: [
-        Wrap(spacing: 16, alignment: WrapAlignment.center, children: [
-          TextButton(onPressed: () => _legal(context, 'Política de privacidad', privacy), child: const Text('Privacidad')),
-          TextButton(onPressed: () => _legal(context, 'Términos de uso', terms), child: const Text('Términos')),
+  Widget build(BuildContext context) => Center(
+        child: Column(children: [
+          Wrap(spacing: Space.x4, alignment: WrapAlignment.center, children: [
+            TextButton(onPressed: () => context.go('/legal/privacidad'), child: const Text('Privacidad')),
+            TextButton(onPressed: () => context.go('/legal/terminos'), child: const Text('Términos')),
+          ]),
+          Text('© 2026 ShieldScan · by FR · FRPROGRAMITY',
+              textAlign: TextAlign.center, style: Theme.of(context).textTheme.bodySmall),
         ]),
-        const Text('© 2026 ShieldScan · by FR · FRPROGRAMITY', style: TextStyle(color: Colors.white54)),
-      ]);
+      );
+}
 
-  void _legal(BuildContext c, String t, String body) => showDialog(
-      context: c,
-      builder: (_) => AlertDialog(title: Text(t), content: SingleChildScrollView(child: Text(body)),
-          actions: [TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cerrar'))]));
+/// Pantalla de un documento legal (`privacidad` o `terminos`).
+class LegalPage extends StatelessWidget {
+  const LegalPage({super.key, required this.doc});
+  final String doc;
+
+  @override
+  Widget build(BuildContext context) {
+    final isPrivacy = doc == 'privacidad';
+    return AppShell(
+      title: isPrivacy ? 'Política de privacidad' : 'Términos de uso',
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(legalNotice, style: const TextStyle(fontStyle: FontStyle.italic)),
+        const SizedBox(height: Space.x4),
+        SelectableText(isPrivacy ? privacy : terms, style: Theme.of(context).textTheme.bodyLarge),
+      ]),
+    );
+  }
 }
 
 const privacy = 'ShieldScan solo analiza información pública de los sitios web (cabeceras HTTP y certificado). '

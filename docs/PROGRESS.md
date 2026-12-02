@@ -85,3 +85,20 @@ Plan:
 1. Chequeos pasivos (SPF/DMARC/CAA/DNSSEC, security.txt, contenido mixto, SameSite, CSP, cadena) con guías Nginx/Apache/Cloudflare/Vercel/WordPress y docs, ahora también para TLS/certificado.
 2. Producto: PDF (Pro/Agency), worker de monitoreo con alertas por email (mock/Resend), badge SVG e historial con gráfico fl_chart.
 3. `go vet`, `gofmt`, `go test ./...` y `flutter analyze/test` pasan; pendiente: historial persistente (requiere auth), `-race` (sin gcc) y tests SQL con Postgres.
+
+## Fase 5 — Diseño, estética y colores
+Plan / estado:
+- [x] Sistema de diseño en `lib/core/theme/` (tokens claro/oscuro, severidades, espaciado 4 px, radio 14, glow, Space Grotesk/Inter/JetBrains Mono) y preferencia de tema persistida (shared_preferences)
+- [x] Riverpod + go_router; rutas: Landing, Resultado, Login/Registro, Panel, Precios, Cuenta, Facturación, Legal
+- [x] Componentes: `ScoreGauge` (cuenta 0→N), `FindingCard` (cascada), `SeverityChip` (icono+texto), `PlanCard`, `EmptyState`, `CodeSnippet`, `RadarScan`; todo respeta "reducir movimiento"
+- [x] Responsive (<600 móvil con drawer, tablet, escritorio, ancho máx. 1100), objetivos táctiles 48 px, `Semantics`, botones de texto con contraste AA
+- [x] Estados de carga (radar), error y vacío en landing, resultado, panel y facturación
+- [x] Tests: 20 widget/flujo + 20 goldens (5 pantallas × móvil/escritorio × claro/oscuro); `flutter analyze` 0 y `flutter test` 40 pasan
+- Decisiones: `percent_indicator` reemplazado por `ScoreGauge` propio; no se borraron archivos viejos (`core/theme.dart` y `scan_page.dart` se reutilizaron); auth/export/borrado/portal de Stripe son solo UI hasta conectar el backend (ver PENDIENTE-DUENO); goldens usan la fuente de prueba (Ahem) y `fonts:false`, regenerar con `flutter test --update-goldens`.
+
+**Resumen (3 líneas):**
+1. Sistema de diseño completo (tokens claro/oscuro, tipografías, toggle persistente) con Riverpod y go_router, y 8 pantallas responsive y accesibles.
+2. Componentes reutilizables con animaciones (medidor 0→N, cascada, radar) que respetan "reducir movimiento".
+3. `flutter analyze` 0 hallazgos, 40 tests pasan, incluidos 20 goldens (móvil/escritorio × claro/oscuro); falta `flutter build web` y conectar auth/Stripe reales.
+
+**Auto-revisión:** (1) `_ScanPageState.build` y `AuthPage` rondan 50+ líneas: partir en widgets; (2) estados carga/error/vacío cubiertos; (3) textos de arreglo intactos; (4) tests añadidos; (5) mejoras: conectar auth real, i18n, `integration_test` del flujo completo.

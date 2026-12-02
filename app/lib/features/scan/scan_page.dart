@@ -1,154 +1,167 @@
 // ignore_for_file: deprecated_member_use
-// Pantalla de escaneo y resultado. by FR · FRPROGRAMITY
+// Landing: hero + escáner + beneficios + precios + preguntas frecuentes. by FR · FRPROGRAMITY
 import 'package:flutter/material.dart';
-import 'package:percent_indicator/circular_percent_indicator.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-import '../../core/api_client.dart';
-import '../history/history_chart.dart';
-import '../history/history_store.dart';
-import '../legal/legal.dart';
-import 'finding_guides.dart';
+import '../../core/responsive.dart';
+import '../../core/theme/tokens.dart';
+import '../../core/widgets/app_shell.dart';
+import '../../core/widgets/components.dart';
+import '../billing/plans.dart';
+import 'scan_controller.dart';
 
-class ScanPage extends StatefulWidget {
+class ScanPage extends ConsumerStatefulWidget {
   const ScanPage({super.key});
   @override
-  State<ScanPage> createState() => _ScanPageState();
+  ConsumerState<ScanPage> createState() => _ScanPageState();
 }
 
-class _ScanPageState extends State<ScanPage> {
+class _ScanPageState extends ConsumerState<ScanPage> {
   final _ctrl = TextEditingController();
-  Map<String, dynamic>? _report;
-  String? _error;
-  bool _loading = false;
 
-  Future<void> _scan() async {
-    if (_ctrl.text.trim().isEmpty) return;
-    setState(() { _loading = true; _error = null; _report = null; });
-    try {
-      final res = await ApiClient.scan(_ctrl.text.trim());
-      if (res.ok) {
-        HistoryStore.instance.add(ScanEntry(
-          host: _ctrl.text.trim(),
-          score: (res.data['score'] as num).toInt(),
-          grade: res.data['grade'] as String,
-          at: DateTime.now(),
-        ));
-      }
-      setState(() => res.ok ? _report = res.data : _error = res.data['error']);
-    } catch (_) {
-      setState(() => _error = 'No se pudo conectar con el servidor.');
-    } finally {
-      setState(() => _loading = false);
-    }
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
   }
 
-  Color _sev(String s) => switch (s) {
-        'ok' => const Color(0xFF00E5A8),
-        'low' => const Color(0xFFFFC94D),
-        'medium' => const Color(0xFFFF8A3D),
-        _ => const Color(0xFFFF4D6D),
-      };
+  Future<void> _scan() async {
+    final ok = await ref.read(scanProvider.notifier).scan(_ctrl.text);
+    if (ok && mounted) context.go('/resultado');
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 760),
-          child: ListView(padding: const EdgeInsets.all(24), children: [
-            const SizedBox(height: 32),
-            Row(children: [
-              const Icon(Icons.shield_rounded, size: 40, color: Color(0xFF00E5A8)),
-              const SizedBox(width: 12),
-              Text('ShieldScan', style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.bold)),
-            ]),
-            const Text('¿Qué tan segura es tu web? Descúbrelo en 10 segundos.'),
-            const SizedBox(height: 24),
-            Row(children: [
-              Expanded(
-                child: TextField(
-                  controller: _ctrl,
-                  onSubmitted: (_) => _scan(),
-                  decoration: InputDecoration(
-                    hintText: 'tusitio.com',
-                    prefixIcon: const Icon(Icons.language),
-                    filled: true,
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              FilledButton.icon(
-                onPressed: _loading ? null : _scan,
-                icon: _loading
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                    : const Icon(Icons.radar),
-                label: const Text('Escanear'),
-                style: FilledButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20)),
-              ),
-            ]),
-            if (_error != null) ...[
-              const SizedBox(height: 16),
-              Card(color: const Color(0x33FF4D6D), child: ListTile(leading: const Icon(Icons.error_outline), title: Text(_error!))),
-            ],
-            if (_report != null) ..._results(_report!),
-            const SizedBox(height: 40),
-            const AppFooter(),
-          ]),
+    final s = ref.watch(scanProvider);
+    final loading = s.status == ScanStatus.loading;
+    final tt = Theme.of(context).textTheme;
+    final mobile = isMobile(context);
+    return AppShell(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const SizedBox(height: Space.x8),
+        Semantics(
+          header: true,
+          child: Text('¿Qué tan segura es tu web?',
+              style: (mobile ? tt.headlineLarge : tt.displayMedium)?.copyWith(fontWeight: FontWeight.bold)),
         ),
-      ),
+        const SizedBox(height: Space.x3),
+        Text('Descúbrelo en 10 segundos: HTTPS, certificado, cabeceras, cookies y DNS, con la guía para arreglar cada fallo.',
+            style: tt.bodyLarge),
+        const SizedBox(height: Space.x6),
+        _form(loading, mobile),
+        if (loading)
+          const Padding(padding: EdgeInsets.all(Space.x6), child: Center(child: RadarScan())),
+        if (s.status == ScanStatus.error)
+          Padding(
+            padding: const EdgeInsets.only(top: Space.x4),
+            child: SurfaceCard(
+              child: Row(children: [
+                Icon(Icons.error, color: ShieldTokens.of(context).high),
+                const SizedBox(width: Space.x3),
+                Expanded(child: Semantics(liveRegion: true, child: Text(s.error ?? 'Error'))),
+              ]),
+            ),
+          ),
+        const SizedBox(height: Space.x12),
+        _section('Por qué ShieldScan'),
+        _benefits(context),
+        const SizedBox(height: Space.x12),
+        _section('Precios'),
+        const PlansGrid(),
+        const SizedBox(height: Space.x12),
+        _section('Preguntas frecuentes'),
+        const _Faq(),
+      ]),
     );
   }
 
-  List<Widget> _results(Map<String, dynamic> r) {
-    final score = (r['score'] as num).toInt();
-    final color = score >= 80 ? _sev('ok') : score >= 50 ? _sev('medium') : _sev('high');
-    return [
-      const SizedBox(height: 32),
-      Center(
-        child: CircularPercentIndicator(
-          radius: 80, lineWidth: 14, percent: score / 100, animation: true,
-          progressColor: color, backgroundColor: Colors.white10,
-          circularStrokeCap: CircularStrokeCap.round,
-          center: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(r['grade'], style: TextStyle(fontSize: 44, fontWeight: FontWeight.bold, color: color)),
-            Text('$score / 100'),
-          ]),
-        ),
+  Widget _section(String t) => Padding(
+        padding: const EdgeInsets.only(bottom: Space.x4),
+        child: Semantics(header: true, child: Text(t, style: Theme.of(context).textTheme.headlineSmall)),
+      );
+
+  Widget _form(bool loading, bool mobile) {
+    final field = TextField(
+      controller: _ctrl,
+      enabled: !loading,
+      keyboardType: TextInputType.url,
+      textInputAction: TextInputAction.search,
+      onSubmitted: (_) => _scan(),
+      decoration: const InputDecoration(
+        labelText: 'Dominio o URL',
+        hintText: 'tusitio.com',
+        prefixIcon: Icon(Icons.language),
       ),
-      const SizedBox(height: 24),
-      Text('Evolución de la nota', style: Theme.of(context).textTheme.titleMedium),
-      const SizedBox(height: 8),
-      HistoryChart(entries: HistoryStore.instance.forHost(_ctrl.text.trim())),
-      const SizedBox(height: 24),
-      for (final f in r['findings'])
-        Card(
-          child: ExpansionTile(
-            leading: Icon(f['severity'] == 'ok' ? Icons.check_circle : Icons.warning_rounded, color: _sev(f['severity'])),
-            title: Text(f['title']),
-            subtitle: Text(f['detail']),
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-            children: [
-              if (f['fix'] != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: SelectableText('Cómo arreglarlo: ${f['fix']}', style: const TextStyle(color: Color(0xFF9FB3FF))),
-                ),
-              FindingGuides(guides: sortedGuides(f['guides']), docs: f['docs'] as String?),
-            ],
+    );
+    final button = FilledButton.icon(
+      onPressed: loading ? null : _scan,
+      icon: const Icon(Icons.radar),
+      label: const Text('Escanear'),
+    );
+    return mobile
+        ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [field, const SizedBox(height: Space.x3), button])
+        : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Expanded(child: field),
+            const SizedBox(width: Space.x3),
+            SizedBox(height: 56, child: button),
+          ]);
+  }
+
+  Widget _benefits(BuildContext context) {
+    const items = [
+      (Icons.lock_outline, 'Solo análisis pasivo', 'Nunca atacamos ni escaneamos puertos: solo leemos información pública.'),
+      (Icons.build_outlined, 'Arreglos listos para copiar', 'Ejemplos para Nginx, Apache, Cloudflare, Vercel y WordPress.'),
+      (Icons.notifications_active_outlined, 'Monitoreo y alertas', 'Te avisamos si baja la nota o el certificado está por vencer.'),
+    ];
+    final cols = columnsOf(context);
+    return LayoutBuilder(builder: (_, c) {
+      final w = (c.maxWidth - (cols - 1) * Space.x4) / cols;
+      return Wrap(spacing: Space.x4, runSpacing: Space.x4, children: [
+        for (final i in items)
+          SizedBox(
+            width: w,
+            child: SurfaceCard(
+              padding: const EdgeInsets.all(Space.x6),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Icon(i.$1, color: Theme.of(context).colorScheme.primary, size: 32),
+                const SizedBox(height: Space.x3),
+                Text(i.$2, style: Theme.of(context).textTheme.titleMedium),
+                const SizedBox(height: Space.x2),
+                Text(i.$3),
+              ]),
+            ),
+          ),
+      ]);
+    });
+  }
+}
+
+class _Faq extends StatelessWidget {
+  const _Faq();
+  @override
+  Widget build(BuildContext context) {
+    const qa = [
+      ('¿Es legal escanear cualquier sitio?', 'Solo debes escanear sitios propios o con permiso. Hacemos revisiones pasivas.'),
+      ('¿Guardan mis datos?', 'Las IP se guardan solo como hash con sal y se borran a los 30 días.'),
+      ('¿Puedo cancelar cuando quiera?', 'Sí, en cualquier momento y con reembolso en los primeros 7 días.'),
+    ];
+    return Column(children: [
+      for (final q in qa)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.x2),
+          child: SurfaceCard(
+            padding: EdgeInsets.zero,
+            child: ExpansionTile(
+              shape: const Border(),
+              collapsedShape: const Border(),
+              title: Text(q.$1),
+              childrenPadding: const EdgeInsets.fromLTRB(Space.x4, 0, Space.x4, Space.x4),
+              expandedAlignment: Alignment.centerLeft,
+              children: [Text(q.$2)],
+            ),
           ),
         ),
-      const SizedBox(height: 16),
-      Card(
-        color: const Color(0x2200E5A8),
-        child: ListTile(
-          leading: const Icon(Icons.workspace_premium, color: Color(0xFF00E5A8)),
-          title: const Text('ShieldScan Pro — \$7/mes'),
-          subtitle: const Text('Escaneos ilimitados, monitoreo semanal y alertas por email.'),
-          trailing: FilledButton(onPressed: () {}, child: const Text('Mejorar')),
-        ),
-      ),
-    ];
+    ]);
   }
 }

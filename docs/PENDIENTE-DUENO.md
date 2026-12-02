@@ -29,3 +29,4 @@
 - Los tests de SQL de monitores/badge están en `store_integration_test.go` (`-tags integration`, necesitan `TEST_DATABASE_URL`); no pude ejecutarlos sin Postgres.
 - CRUD de monitores (crear/borrar) y sus límites por plan (3 Pro, 25 Agency) dependen de la autenticación real (login/sesiones), aún no cableada. El worker ya procesa lo que haya en la tabla `monitors`.
 - `/api/report` usa claves de plan temporales (`SHIELDSCAN_PRO_KEY`/`SHIELDSCAN_AGENCY_KEY`) hasta tener auth + Stripe.
+- Fase 5: login/registro, exportar datos, borrar cuenta y portal de Stripe son solo interfaz; falta conectarlos a la API. `flutter build web` y `integration_test` no ejecutados. Los goldens se generaron en Windows; si CI en Linux difiere, regenerar allí.

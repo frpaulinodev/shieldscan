@@ -39,10 +39,10 @@ class HistoryChart extends StatelessWidget {
             LineChartBarData(
               spots: spots,
               isCurved: false,
-              color: const Color(0xFF00E5A8),
+              color: Theme.of(context).colorScheme.primary,
               barWidth: 3,
               dotData: const FlDotData(show: true),
-              belowBarData: BarAreaData(show: true, color: const Color(0x2200E5A8)),
+              belowBarData: BarAreaData(show: true, color: Theme.of(context).colorScheme.primary.withOpacity(0.15)),
             ),
           ],
         )),
