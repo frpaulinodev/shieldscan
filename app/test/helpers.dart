@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shieldscan/core/router.dart';
 import 'package:shieldscan/core/theme/theme_controller.dart';
 import 'package:shieldscan/features/legal/legal.dart';
+import 'package:shieldscan/features/scan/impact_counter.dart';
 import 'package:shieldscan/features/scan/scan_controller.dart';
 import 'package:shieldscan/main.dart';
 
@@ -67,6 +68,7 @@ Future<void> pumpApp(
     overrides: [
       themeModeProvider.overrideWith(() => FixedTheme(mode)),
       if (withReport) scanProvider.overrideWith(PresetScan.new),
+      impactProvider.overrideWith((_) async => const Impact(1234, 56)),
       ...overrides,
     ],
     child: ShieldScanApp(fonts: false, router: buildRouter(initial: route)),

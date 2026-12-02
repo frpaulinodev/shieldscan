@@ -9,6 +9,7 @@ import '../../core/theme/tokens.dart';
 import '../../core/widgets/app_shell.dart';
 import '../../core/widgets/components.dart';
 import '../billing/plans.dart';
+import 'impact_counter.dart';
 import 'scan_controller.dart';
 
 class ScanPage extends ConsumerStatefulWidget {
@@ -63,6 +64,8 @@ class _ScanPageState extends ConsumerState<ScanPage> {
               ]),
             ),
           ),
+        const SizedBox(height: Space.x12),
+        const ImpactCounter(),
         const SizedBox(height: Space.x12),
         _section('Por qué ShieldScan'),
         _benefits(context),

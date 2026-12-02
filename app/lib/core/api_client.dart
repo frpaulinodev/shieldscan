@@ -19,6 +19,12 @@ class ApiClient {
     return ApiResult(r.statusCode == 200, data);
   }
 
+  /// Contadores públicos de impacto (hallazgos detectados, sitios que mejoraron).
+  static Future<ApiResult> impact() async {
+    final r = await http.get(Uri.parse('$apiUrl/api/impact'));
+    return ApiResult(r.statusCode == 200, _json(r.bodyBytes));
+  }
+
   /// Exporta los datos del usuario (JSON). Requiere sesión (cookie `ss_session`).
   static Future<ApiResult> exportData() async {
     final r = await http.get(Uri.parse('$apiUrl/api/account/export'));
