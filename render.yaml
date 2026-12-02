@@ -1,0 +1,19 @@
+# Alternativa a Fly.io · by FR · FRPROGRAMITY
+databases:
+  - name: shieldscan-db
+    plan: basic-256mb
+services:
+  - type: web
+    name: shieldscan-api
+    runtime: docker
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
+    healthCheckPath: /health
+    envVars:
+      - {key: APP_ENV, value: production}
+      - {key: ALLOW_ORIGIN, value: "https://shieldscan.example"}
+      - key: DATABASE_URL
+        fromDatabase: {name: shieldscan-db, property: connectionString}
+      - {key: RESEND_API_KEY, sync: false}
+      - {key: STRIPE_SECRET_KEY, sync: false}
+      - {key: STRIPE_WEBHOOK_SECRET, sync: false}
