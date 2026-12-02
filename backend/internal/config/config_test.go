@@ -16,3 +16,15 @@ func TestLoadDefaultsAndEnv(t *testing.T) {
 		t.Fatalf("env ignorado: %+v", c)
 	}
 }
+
+func TestProductionNeverWildcardCORS(t *testing.T) {
+	t.Setenv("APP_ENV", "production")
+	t.Setenv("ALLOW_ORIGIN", "*")
+	if c := Load(); c.AllowOrigin != "" {
+		t.Fatalf("producción no debe permitir *: %q", c.AllowOrigin)
+	}
+	t.Setenv("ALLOW_ORIGIN", "https://app.example")
+	if c := Load(); c.AllowOrigin != "https://app.example" {
+		t.Fatalf("origen explícito ignorado: %q", c.AllowOrigin)
+	}
+}
