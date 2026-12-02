@@ -18,3 +18,7 @@ Se mantuvo `ThemeData` con `ThemeExtension` (`ShieldTokens`) para severidades y 
 
 - Fase 10: el contador de impacto es una tabla agregada (`impact_stats`) porque los escaneos anónimos se borran a los 7 días. "Sitio que mejoró" = el host sube de nota respecto a su escaneo anterior, contado una sola vez; se identifica con SHA-256+sal (`IP_HASH_SALT`) y se purga a los 30 días (`PurgeImpactHosts`).
 - Fase 10: analítica con Plausible (`data-domain` de ejemplo); Umami queda como alternativa autoalojada. Las guías SEO son HTML estático (la app Flutter web no es indexable) y se regeneran con `scripts/gen_guides.py`; Firebase sirve los archivos reales antes del rewrite a `index.html`.
+
+## Fase 11
+- El autoescaneo semanal usa las variables de repo `STAGING_API_URL` y `SELF_HOST`; si faltan, se omite sin fallar (el dueño las define al desplegar).
+- Los `build()` de `app_shell.dart` y `result_page.dart` superan 50 líneas por ser árboles de widgets declarativos; se dejan y se proponen para extraer widgets en la siguiente iteración.

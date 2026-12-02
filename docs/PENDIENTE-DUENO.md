@@ -59,3 +59,7 @@
 - `og:image` usa el icono 512; crea una imagen social 1200x630 propia.
 - Ejecutar `docs/LAUNCH.md` (publicar en Product Hunt, Reddit, etc. es tarea tuya).
 - `TestImpactIntegration` solo corre con `TEST_DATABASE_URL` (job `postgres` de CI).
+
+## Fase 11
+- Definir en GitHub las variables `STAGING_API_URL` y `SELF_HOST` y la etiqueta `security` para que el autoescaneo semanal abra issues.
+- Activar Dependabot en la configuración del repositorio (necesita push a GitHub).

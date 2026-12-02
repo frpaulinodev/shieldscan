@@ -157,3 +157,17 @@ Plan / estado:
 3. `go vet`, `go test ./...`, `flutter analyze` (0) y `flutter test` (58, goldens de landing regenerados) pasan; pendiente: dominio, cuenta de analítica y publicar.
 
 **Auto-revisión:** (1) sin funciones nuevas >50 líneas; (2) el contador tiene estado de carga y se oculta si falla la API; (3) las guías incluyen pasos y enlace a docs; (4) tests añadidos (Go, Flutter, integración SQL); (5) mejoras: enlazar `/guias/` desde el pie de la app, i18n/inglés, evento de analítica `scan` y panel interno de KPIs.
+
+## Fase 11 — Mejoras automáticas (continuas)
+- [x] Dependabot (Go, Flutter/pub, GitHub Actions, Docker) — `.github/dependabot.yml`
+- [x] Workflow semanal `weekly.yml`: govulncheck, auditoría de dependencias, autoescaneo y issue automático si la nota < A
+- [x] Auto-revisión (abajo) y refactor de `report.PDF` (100 → <50 líneas por función)
+- [x] `CHANGELOG.md` con versionado semántico (0.11.0)
+- Sin ejecutar (ver PENDIENTE-DUENO): el workflow y Dependabot requieren push a GitHub y variables del repo.
+
+**Resumen (3 líneas):**
+1. Dependabot semanal para Go, pub, Actions y Docker, y workflow programado con govulncheck, auditoría y autoescaneo que abre un issue si la nota baja de A.
+2. Refactor de `report.PDF` en funciones pequeñas y CHANGELOG 0.11.0.
+3. `go vet`, `gofmt`, `go test ./...`, `flutter analyze` (0) y `flutter test` (58) pasan; pendiente: push, variables `STAGING_API_URL`/`SELF_HOST`.
+
+**Auto-revisión:** (1) única función Go >50 líneas refactorizada; quedan 2 `build()` de Flutter (anotado en DECISIONS); (2) pantallas con carga/error/vacío ya cubiertas; (3) textos de arreglo revisados en fases previas; (4) sin código nuevo que requiera tests (solo CI/config; PDF cubierto por tests existentes); (5) mejoras: extraer widgets de `result_page`/`app_shell`, i18n inglés, panel interno de KPIs.

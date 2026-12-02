@@ -1,6 +1,13 @@
 # Changelog · ShieldScan · by FR · FRPROGRAMITY
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado semántico.
 
+## [0.11.0] - 2026-12-02
+### Añadido
+- Dependabot semanal (Go, pub, GitHub Actions, Docker) en `.github/dependabot.yml`.
+- Workflow `weekly.yml`: govulncheck, auditoría de dependencias Go/Flutter y autoescaneo; abre un issue si la nota baja de A.
+### Cambiado
+- `report.PDF` dividido en funciones pequeñas (sin cambio de comportamiento).
+
 ## [0.10.0] - 2026-12-02
 ### Añadido
 - Contador público de impacto: `GET /api/impact` (fallos detectados, sitios que mejoraron) y tarjetas en la landing; migración `00004_impact.sql` (agregados; dominios solo como hash con sal).
