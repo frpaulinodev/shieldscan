@@ -51,3 +51,11 @@
 - Reemplazar `shieldscan.example` en `fly.toml`, `firebase.json` (CSP `connect-src`) y `security.txt`.
 - GitHub: crear entornos `staging` y `production` (con revisores obligatorios) y los secretos `FLY_API_TOKEN`, `FIREBASE_SA_STAGING`, `FIREBASE_SA_PROD`.
 - Confirmar `go.mod`/migraciones: la API aún no ejecuta `goose` al arrancar; aplicar migraciones como paso de release.
+
+## Fase 10 — Impacto y lanzamiento
+- Crear cuenta de Plausible (o Umami) y cambiar `data-domain` en `app/web/index.html`.
+- Reemplazar `shieldscan.example` (index.html y `SITE` en `scripts/gen_guides.py`) por tu dominio y ejecutar `python -I scripts/gen_guides.py`; enviar `sitemap.xml` a Google Search Console.
+- Definir `IP_HASH_SALT` (secreto aleatorio) en Fly/Render, aplicar la migración `00004_impact.sql` y programar `PurgeImpactHosts` con el job de limpieza.
+- `og:image` usa el icono 512; crea una imagen social 1200x630 propia.
+- Ejecutar `docs/LAUNCH.md` (publicar en Product Hunt, Reddit, etc. es tarea tuya).
+- `TestImpactIntegration` solo corre con `TEST_DATABASE_URL` (job `postgres` de CI).

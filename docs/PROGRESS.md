@@ -142,3 +142,18 @@ Plan / estado:
 1. Dockerfile distroless no-root, `fly.toml`/`render.yaml` y workflow de despliegue con staging automático y producción con aprobación manual.
 2. Firebase Hosting con cabeceras de seguridad, `/health`, `security.txt` y guía `docs/DEPLOY.md` (dominio, HTTPS, UptimeRobot).
 3. `go build`, `go vet` y `go test ./...` pasan; nada desplegado: faltan cuentas, claves, dominio y probar la imagen con Docker.
+
+## Fase 10 — Impacto, métricas y lanzamiento
+- [x] Analítica sin cookies (Plausible) en `app/web/index.html` + CSP de Firebase
+- [x] KPIs en `docs/METRICS.md` (escaneos/día, conversión gratis→Pro, MRR, cancelaciones, nota media)
+- [x] Impacto: `GET /api/impact` + migración `00004`, contadores en la landing ("fallos detectados", "sitios que mejoraron"), tests Go y Flutter
+- [x] SEO: título, meta, Open Graph, canonical, JSON-LD, `sitemap.xml`, `robots.txt` y 8 guías ("Cómo agregar HSTS en Nginx", etc.)
+- [x] `docs/LAUNCH.md`: Product Hunt, r/webdev, r/SideProject, Indie Hackers, DACC y LinkedIn; `CHANGELOG.md` 0.10.0
+- Sin ejecutar (ver PENDIENTE-DUENO): cuenta de Plausible, dominio real, publicar el lanzamiento, test SQL con Postgres.
+
+**Resumen (3 líneas):**
+1. Contador público de impacto (API + landing) que guarda solo agregados y hashes con sal, más KPIs documentados en `docs/METRICS.md`.
+2. SEO completo (meta, Open Graph, sitemap, robots, 8 guías estáticas) y analítica Plausible sin cookies; plan de lanzamiento en `docs/LAUNCH.md`.
+3. `go vet`, `go test ./...`, `flutter analyze` (0) y `flutter test` (58, goldens de landing regenerados) pasan; pendiente: dominio, cuenta de analítica y publicar.
+
+**Auto-revisión:** (1) sin funciones nuevas >50 líneas; (2) el contador tiene estado de carga y se oculta si falla la API; (3) las guías incluyen pasos y enlace a docs; (4) tests añadidos (Go, Flutter, integración SQL); (5) mejoras: enlazar `/guias/` desde el pie de la app, i18n/inglés, evento de analítica `scan` y panel interno de KPIs.

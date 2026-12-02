@@ -15,3 +15,6 @@ Se mantuvo `ThemeData` con `ThemeExtension` (`ShieldTokens`) para severidades y 
 
 - Fase 7: los documentos viven en `legal/` (fuente) y se copian a `app/assets/legal/` porque Flutter solo empaqueta assets dentro de `app/`; un test impide que diverjan. Visor Markdown propio (sin dependencia nueva); los enlaces internos se muestran como texto y la navegación está en el pie de página.
 - Fase 7: el export excluye password_hash, sesiones y API keys; el borrado usa las cascadas existentes y deja en `audit_log` solo la acción (user_id → NULL).
+
+- Fase 10: el contador de impacto es una tabla agregada (`impact_stats`) porque los escaneos anónimos se borran a los 7 días. "Sitio que mejoró" = el host sube de nota respecto a su escaneo anterior, contado una sola vez; se identifica con SHA-256+sal (`IP_HASH_SALT`) y se purga a los 30 días (`PurgeImpactHosts`).
+- Fase 10: analítica con Plausible (`data-domain` de ejemplo); Umami queda como alternativa autoalojada. Las guías SEO son HTML estático (la app Flutter web no es indexable) y se regeneran con `scripts/gen_guides.py`; Firebase sirve los archivos reales antes del rewrite a `index.html`.
