@@ -46,3 +46,27 @@
 1. Nueve chequeos pasivos nuevos, cada uno como `Check` independiente registrado en `DefaultChecks`.
 2. Guías de arreglo por plataforma y enlace a docs vía `Enrich`; `Finding` pasó a literales con campos nombrados.
 3. Tests unitarios sin red (DoH con `httptest`); producto (PDF, monitoreo, badge, gráfico) queda para la siguiente iteración.
+
+## Fase 4 (cierre) — Producto en el backend Go (sin Flutter)
+Plan:
+- [x] `internal/mailer`: interfaz `Sender`, `Mock`, `LogSender` (dev) y `Resend` (HTTP, sin claves reales)
+- [x] `Finding.DaysLeft` para el certificado (alerta < 14 días sin parsear texto)
+- [x] `internal/store`: monitores vencidos, guardar corrida, nota previa, nota pública para el badge
+- [x] `internal/monitor`: worker (semanal/diario), alerta si baja la nota o el certificado vence en < 14 días
+- [x] `internal/report`: PDF propio sin dependencias (marca; Agency: nombre/color/logo JPEG)
+- [x] `internal/badge` + `GET /badge/{host}.svg` público
+- [x] `POST /api/report` (PDF) con bloqueo por plan en el backend
+- [x] Cablear en `cmd/api` (solo si hay `DATABASE_URL`), tests, `go vet`/`gofmt`
+- [ ] Historial con fl_chart y mostrar `guides`: Flutter, fuera de alcance de esta tarea
+
+**Resumen (cierre de la Fase 4 en el backend):**
+1. Worker de monitoreo (semanal/diario) con alerta por email si baja la nota o el certificado vence en < 14 días; proveedor tras la interfaz `mailer.Sender` (Mock en tests, LogSender sin clave, Resend listo para poner la clave).
+2. Reporte PDF propio (Pro; Agency con nombre, color y logo JPEG) en `POST /api/report` y badge SVG público en `GET /badge/{host}.svg`, con el bloqueo por plan aplicado en el backend.
+3. `go vet`, `gofmt` y `go test ./...` pasan (monitor 85 %, report 95 %, badge 100 %, httpapi 96 %). NO ejecutados: tests de SQL de monitores/badge (`-tags integration`, sin Postgres), `-race` (sin gcc) y todo lo de Flutter (fuera de alcance).
+
+**Auto-revisión:**
+1. Duplicación/funciones > 50 líneas: `report.PDF` y `assemble` superan 50 líneas; se pueden partir en cabecera/hallazgos/pie en una siguiente pasada.
+2. Estados vacío/error: no aplica (solo backend).
+3. Textos de arreglo: los hallazgos del certificado no traen `Guides`; conviene agregarlos.
+4. Tests: faltan los de `cmd/api` (cableado) y los de SQL contra Postgres real.
+5. Mejoras de mayor impacto: (a) CRUD de monitores + límites por plan tras implementar auth/sesiones; (b) historial con fl_chart y mostrar `guides` en Flutter; (c) limitar el endpoint del badge por IP y cachear la nota en memoria.

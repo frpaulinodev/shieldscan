@@ -1,0 +1,8 @@
+# DECISIONS — ShieldScan · by FR · FRPROGRAMITY
+
+## Fase 4 (cierre)
+- **PDF sin dependencias:** escritor PDF propio (Helvetica/Courier, WinAnsi) para no sumar librerías ni superficie de ataque. El logo de Agency solo acepta JPEG (se incrusta tal cual con DCTDecode).
+- **Badge solo para hosts con monitor:** `/badge/{host}.svg` muestra la nota únicamente si algún usuario registró un monitor para ese host (consentimiento implícito); si no, "sin verificar". Nunca escanea al pedirse (evita abuso/SSRF amplificado) y se cachea 1 h.
+- **Alertas de certificado:** se envía en cada corrida mientras falten < 14 días (diario/semanal actúa como recordatorio). La alerta de nota se compara contra el escaneo previo, así no se repite.
+- **Si falla el email, no se guarda la corrida** (se reintenta en el siguiente ciclo para no perder la alerta). Si falla el escaneo, solo se marca `last_run_at`.
+- **Proveedor de email:** interfaz `mailer.Sender`; Resend por HTTP, `Mock` en tests y `LogSender` si no hay clave.

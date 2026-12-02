@@ -19,3 +19,13 @@
 - Instalar Flutter y ponerlo en el PATH: `flutter test` y `flutter analyze` (parte de `make test`/`make lint`) siguen sin ejecutarse.
 - Instalar `gosec` y `govulncheck` (`go install ...@latest`) para correrlos en local; solo corren en CI por ahora.
 - Los puntos de la Fase 3 sobre "no compilado" quedan resueltos; siguen abiertos argon2id, token bucket en BD/Redis y rutas de login/registro.
+
+## Fase 7 (privacidad) — recordatorio de Fase 4
+- La Política de Privacidad debe mencionar que **los dominios escaneados se consultan vía Google DNS (DNS-over-HTTPS, dns.google)** para el chequeo DNSSEC, y que por tanto Google recibe el nombre de dominio (no la IP del usuario final).
+
+## Fase 4 (cierre)
+- Variables nuevas (añadirlas a `.env.example`, que no pude editar por permisos): `DATABASE_URL`, `RESEND_API_KEY`, `MAIL_FROM`, `MONITOR_INTERVAL` (p. ej. `15m`), `SHIELDSCAN_AGENCY_KEY`.
+- Sin `RESEND_API_KEY` los emails solo se registran en el log (no se envían). Crea la cuenta de Resend, verifica el dominio de envío y pon la clave.
+- Los tests de SQL de monitores/badge están en `store_integration_test.go` (`-tags integration`, necesitan `TEST_DATABASE_URL`); no pude ejecutarlos sin Postgres.
+- CRUD de monitores (crear/borrar) y sus límites por plan (3 Pro, 25 Agency) dependen de la autenticación real (login/sesiones), aún no cableada. El worker ya procesa lo que haya en la tabla `monitors`.
+- `/api/report` usa claves de plan temporales (`SHIELDSCAN_PRO_KEY`/`SHIELDSCAN_AGENCY_KEY`) hasta tener auth + Stripe.
