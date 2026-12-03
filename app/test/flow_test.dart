@@ -57,6 +57,6 @@ void main() {
     await t.pumpAndSettle();
     await t.tap(find.text('Gestionar suscripción'));
     await t.pump(const Duration(milliseconds: 500)); // el SnackBar se cierra solo
-    expect(find.textContaining('modo test'), findsOneWidget);
+    expect(find.textContaining('contrata un plan'), findsOneWidget);
   });
 }

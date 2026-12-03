@@ -67,3 +67,11 @@
 ## Fase 12
 - Grabar el GIF de demo (app corriendo) y añadirlo al README; sustituir las capturas de golden por capturas reales si se desea.
 - Añadir enlace a la demo en `docs/PORTFOLIO.md` tras el despliegue.
+
+## Fase 6 — Monetización
+- Crear en Stripe (modo TEST) los productos Pro mensual ($7), Pro anual ($59) y Agency ($25) y poner los `price_…` en `STRIPE_PRICE_*`; `STRIPE_SECRET_KEY` (sk_test_), `STRIPE_WEBHOOK_SECRET` y `APP_URL` en el proveedor (ver `.env.example`).
+- Configurar el endpoint de webhook `POST /api/billing/webhook` con los eventos `checkout.session.completed`, `customer.subscription.updated/deleted` e `invoice.payment_failed`, y activar el Customer Portal en el panel de Stripe.
+- Producción: solo con tu aprobación (`STRIPE_ALLOW_LIVE=true` + claves live). La API rechaza `sk_live_` por defecto.
+- La app web y la API deben servirse bajo el mismo sitio (o con CORS con credenciales) para que la cookie `ss_session` viaje; el cliente Flutter usa `http` sin `withCredentials` (revisar al desplegar).
+- Servicio "Lo arreglo por ti": definir el precio fijo y el canal de contacto; el CTA en reportes malos ya existe en la app. Afiliados: más adelante.
+- Test SQL de `store/billing.go` contra Postgres real (requiere `TEST_DATABASE_URL`).

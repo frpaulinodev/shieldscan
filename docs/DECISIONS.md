@@ -22,3 +22,10 @@ Se mantuvo `ThemeData` con `ThemeExtension` (`ShieldTokens`) para severidades y 
 ## Fase 11
 - El autoescaneo semanal usa las variables de repo `STAGING_API_URL` y `SELF_HOST`; si faltan, se omite sin fallar (el dueño las define al desplegar).
 - Los `build()` de `app_shell.dart` y `result_page.dart` superan 50 líneas por ser árboles de widgets declarativos; se dejan y se proponen para extraer widgets en la siguiente iteración.
+
+## Fase 6
+- Stripe sin SDK (HTTP + formularios) y webhooks verificados con HMAC y tolerancia de 5 min; idempotencia con la tabla `stripe_events` (se olvida el evento si falla para que Stripe reintente).
+- `past_due` conserva el acceso (gracia mientras Stripe reintenta); `canceled`/`unpaid` vuelven a Gratis.
+- Plan efectivo = suscripción, o Pro mientras dure la prueba de 7 días (una sola vez por cuenta, sin tarjeta). Aviso 2 días antes por email (worker horario).
+- Los límites (escaneos, PDF, marca, monitores, frecuencia diaria, API key) se aplican en la API con `billing.LimitsFor`; las claves de entorno `SHIELDSCAN_PRO_KEY/AGENCY_KEY` quedan solo como respaldo sin base de datos.
+- Se añadieron registro/login/logout (argon2id, bloqueo tras 5 fallos, CSRF) porque Checkout necesita sesión; el plan Agency genera API keys `ss_live_` (hash SHA-256, se muestran una vez).

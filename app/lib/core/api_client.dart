@@ -37,6 +37,29 @@ class ApiClient {
     return ApiResult(r.statusCode == 204, r.statusCode == 204 ? const {} : _json(r.bodyBytes));
   }
 
+
+  static Future<ApiResult> _post(String path, Map<String, dynamic> body, {String csrf = ''}) async {
+    final r = await http.post(Uri.parse('$apiUrl$path'),
+        headers: {'Content-Type': 'application/json', 'X-CSRF-Token': csrf}, body: jsonEncode(body));
+    return ApiResult(r.statusCode ~/ 100 == 2, _json(r.bodyBytes));
+  }
+
+  /// Plan efectivo y límites de la cuenta (requiere sesión).
+  static Future<ApiResult> billingStatus() async {
+    final r = await http.get(Uri.parse('$apiUrl/api/billing/status'));
+    return ApiResult(r.statusCode == 200, _json(r.bodyBytes));
+  }
+
+  /// URL de Stripe Checkout para `plan` (`pro` | `agency`) e `interval` (`month` | `year`).
+  static Future<ApiResult> checkout(String plan, {String interval = 'month', String csrf = ''}) =>
+      _post('/api/billing/checkout', {'plan': plan, 'interval': interval}, csrf: csrf);
+
+  /// URL del Customer Portal de Stripe (cancelar o cambiar de plan).
+  static Future<ApiResult> portal({String csrf = ''}) => _post('/api/billing/portal', {}, csrf: csrf);
+
+  /// Inicia la prueba de Pro de 7 días sin tarjeta.
+  static Future<ApiResult> startTrial({String csrf = ''}) => _post('/api/billing/trial', {}, csrf: csrf);
+
   static Map<String, dynamic> _json(List<int> b) {
     try {
       return jsonDecode(utf8.decode(b)) as Map<String, dynamic>;

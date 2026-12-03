@@ -103,6 +103,20 @@ Plan / estado:
 
 **Auto-revisión:** (1) `_ScanPageState.build` y `AuthPage` rondan 50+ líneas: partir en widgets; (2) estados carga/error/vacío cubiertos; (3) textos de arreglo intactos; (4) tests añadidos; (5) mejoras: conectar auth real, i18n, `integration_test` del flujo completo.
 
+## Fase 6 — Monetización
+- [x] Stripe Checkout, Customer Portal y webhooks firmados e idempotentes (`checkout.session.completed`, `subscription.updated/deleted`, `invoice.payment_failed`)
+- [x] Límites por plan en el backend: escaneos (Gratis 3/día por IP o usuario), PDF, marca, monitores (Pro 3 semanales, Agency 25 diarios), API key
+- [x] Prueba de Pro 7 días sin tarjeta + email 2 días antes del fin; registro/login argon2id con bloqueo
+- [x] Modo test por defecto (`sk_live_` rechazada); Flutter conectado a portal y prueba; CTA "Lo arreglo por ti" y afiliados anotados
+- Sin ejecutar (ver PENDIENTE-DUENO): claves/productos de Stripe, webhook real, test SQL con Postgres.
+
+**Resumen (3 líneas):**
+1. La API ahora tiene registro/login, Checkout, Portal, webhook idempotente, prueba de 7 días y avisos, todo conectado a Postgres y a `main.go` en modo test.
+2. Los límites de cada plan se aplican en el backend (escaneos, PDF, marca, monitores, API key) con tests de tabla; Flutter llama al portal y a la prueba.
+3. `go vet`, `go test ./...` y `flutter analyze` (0) / `flutter test` (62) pasan; pendiente: productos y claves de Stripe test, webhook y probar con Postgres.
+
+**Auto-revisión:** (1) sin funciones nuevas >50 líneas; (2) la facturación tiene estado de ocupado y errores; (3) mensajes de límite indican qué plan lo desbloquea; (4) tests añadidos Go y Flutter; (5) mejoras: pantalla de planes que llame a `checkout`, leer `/api/billing/status` en Facturación, tests SQL de `store/billing.go`.
+
 ## Fase 7 — Términos, privacidad y legal
 - [x] `legal/`: Términos, Privacidad, Reembolsos, Cookies, Uso Aceptable y Divulgación responsable (aviso de plantilla al inicio + © 2026 ShieldScan · by FR · FRPROGRAMITY); copias en `app/assets/legal/` (un test comprueba que son idénticas)
 - [x] App: ruta `/legal/:doc` con visor Markdown (carga, error, vacío) y pie de página con los 6 enlaces

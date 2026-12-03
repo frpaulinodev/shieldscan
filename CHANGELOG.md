@@ -1,6 +1,10 @@
 # Changelog · ShieldScan · by FR · FRPROGRAMITY
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versionado semántico.
 
+## [0.13.0] - 2026-12-03
+### Añadido
+- Fase 6: Checkout, Portal, webhooks idempotentes, prueba de 7 días con aviso, límites por plan en la API, registro/login argon2id y API keys Agency.
+
 ## [0.12.0] - 2026-12-02
 ### Añadido
 - README renovado (capturas, diagrama Mermaid, stack, cómo correrlo), `docs/ARCHITECTURE.md` y `docs/PORTFOLIO.md`.
