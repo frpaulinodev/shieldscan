@@ -11,6 +11,7 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // driver "pgx" para database/sql
 
+	"shieldscan/internal/billing"
 	"shieldscan/internal/config"
 	"shieldscan/internal/httpapi"
 	"shieldscan/internal/mailer"
@@ -61,14 +62,34 @@ func startData(ctx context.Context, cfg config.Config, checks []scanner.Check, a
 	api.SetBadgeSource(st)
 	api.SetAccountStore(st)
 	api.SetImpactSource(st, cfg.IPSalt)
+	api.SetUsers(st)
+	api.SetMonitors(st)
 
 	var mail mailer.Sender = mailer.LogSender{}
 	if cfg.ResendKey != "" {
 		mail = mailer.Resend{APIKey: cfg.ResendKey, From: cfg.MailFrom}
 	}
+	setupBilling(ctx, cfg, st, mail, api)
 	w := monitor.NewWorker(st, func(ctx context.Context, host string) (*scanner.Report, error) {
 		return scanner.Scan(ctx, "https://"+host, checks)
 	}, mail)
 	w.Interval = cfg.MonitorInterval
 	go w.Run(ctx)
+}
+
+// setupBilling conecta Stripe (modo test salvo STRIPE_ALLOW_LIVE) y el aviso de fin de prueba.
+func setupBilling(ctx context.Context, cfg config.Config, st *store.Store, mail mailer.Sender, api *httpapi.Server) {
+	go billing.RunTrialNotifier(ctx, st, mail)
+	pay, err := billing.NewStripe(billing.StripeConfig{
+		SecretKey: cfg.StripeSecret, WebhookSecret: cfg.StripeWebhook, AllowLive: cfg.StripeAllowLive,
+		PriceProMonth: cfg.PriceProMonth, PriceProYear: cfg.PriceProYear, PriceAgency: cfg.PriceAgency,
+		SuccessURL: cfg.AppURL + "/#/facturacion?pago=ok", CancelURL: cfg.AppURL + "/#/precios",
+		ReturnURL: cfg.AppURL + "/#/facturacion",
+	})
+	if err != nil {
+		slog.Warn("Stripe desactivado (los planes por cuenta siguen activos)", "err", err)
+		api.SetBilling(st, nil, nil)
+		return
+	}
+	api.SetBilling(st, pay, &billing.Webhook{Secret: cfg.StripeWebhook, Store: st, Mail: mail})
 }

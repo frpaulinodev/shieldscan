@@ -27,8 +27,14 @@ func keyMatches(got, want string) bool {
 	return want != "" && subtle.ConstantTimeCompare([]byte(got), []byte(want)) == 1
 }
 
-// plan resuelve el plan de la petición. El bloqueo de funciones se hace aquí, en el backend.
+// plan resuelve el plan de la petición (cuenta real o clave de entorno). El bloqueo se hace en el backend.
 func (s *Server) plan(r *http.Request) string {
+	_, p := s.identity(r)
+	return p
+}
+
+// keyPlan: planes temporales por clave de entorno, para cuando no hay base de datos.
+func (s *Server) keyPlan(r *http.Request) string {
 	k := r.Header.Get("X-Api-Key")
 	switch {
 	case keyMatches(k, s.cfg.AgencyKey):

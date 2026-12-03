@@ -20,6 +20,13 @@ type Config struct {
 	ResendKey       string
 	MailFrom        string
 	MonitorInterval time.Duration
+	AppURL          string // URL pública de la app (retorno de Stripe)
+	StripeSecret    string // sk_test_… hasta que el dueño apruebe producción
+	StripeWebhook   string // whsec_…
+	StripeAllowLive bool
+	PriceProMonth   string
+	PriceProYear    string
+	PriceAgency     string
 	IPSalt          string // sal para hashear IPs y dominios (contadores de impacto)
 }
 
@@ -41,6 +48,13 @@ func Load() Config {
 		DatabaseURL:     os.Getenv("DATABASE_URL"),
 		ResendKey:       os.Getenv("RESEND_API_KEY"),
 		MailFrom:        get("MAIL_FROM", "ShieldScan <alertas@shieldscan.example>"),
+		AppURL:          get("APP_URL", "http://localhost:8080"),
+		StripeSecret:    os.Getenv("STRIPE_SECRET_KEY"),
+		StripeWebhook:   os.Getenv("STRIPE_WEBHOOK_SECRET"),
+		StripeAllowLive: os.Getenv("STRIPE_ALLOW_LIVE") == "true",
+		PriceProMonth:   os.Getenv("STRIPE_PRICE_PRO_MONTH"),
+		PriceProYear:    os.Getenv("STRIPE_PRICE_PRO_YEAR"),
+		PriceAgency:     os.Getenv("STRIPE_PRICE_AGENCY"),
 		IPSalt:          get("IP_HASH_SALT", "dev-salt-change-me"),
 		MonitorInterval: getDuration("MONITOR_INTERVAL", 15*time.Minute),
 	}

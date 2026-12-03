@@ -25,6 +25,12 @@ type Server struct {
 	badges     BadgeSource
 	accounts   AccountStore
 	impact     ImpactSource
+	bstore     BillingStore
+	pay        Payments
+	hook       WebhookHandler
+	users      UserStore
+	monitors   MonitorStore
+	lock       *auth.Lockout
 	impactSalt string
 	scan       scanFunc // inyectable en tests
 }
@@ -32,7 +38,7 @@ type Server struct {
 type scanFunc func(ctx context.Context, raw string, checks []scanner.Check) (*scanner.Report, error)
 
 func New(cfg config.Config, checks []scanner.Check) *Server {
-	return &Server{cfg: cfg, checks: checks, lim: newLimiter(), scan: scanner.Scan}
+	return &Server{cfg: cfg, checks: checks, lim: newLimiter(), lock: auth.NewLockout(5, 15*time.Minute), scan: scanner.Scan}
 }
 
 // Handler devuelve el router con middleware aplicado.
@@ -46,6 +52,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("GET /badge/{host}", s.handleBadge)
 	mux.HandleFunc("GET /api/account/export", s.handleExport)
 	mux.Handle("DELETE /api/account", auth.CSRF(http.HandlerFunc(s.handleDeleteAccount)))
+	s.billingRoutes(mux)
 	return s.logging(s.secureHeaders(s.cors(mux)))
 }
 
@@ -61,8 +68,13 @@ func writeError(w http.ResponseWriter, status int, msg string) {
 
 func (s *Server) handleScan(w http.ResponseWriter, r *http.Request) {
 	ip, _, _ := net.SplitHostPort(r.RemoteAddr)
-	if s.plan(r) == planFree {
-		if ok, wait := s.lim.allow(ip, s.cfg.FreeDailyMax); !ok {
+	uid, plan := s.identity(r)
+	if plan == planFree {
+		key := ip
+		if uid != "" {
+			key = "u:" + uid
+		}
+		if ok, wait := s.lim.allow(key, s.cfg.FreeDailyMax); !ok {
 			w.Header().Set("Retry-After", strconv.Itoa(int(wait.Seconds())+1))
 			writeError(w, http.StatusTooManyRequests, "Límite gratis de 3 escaneos/día. Pásate a Pro.")
 			return
