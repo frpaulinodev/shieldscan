@@ -1,19 +1,32 @@
-# Alternativa a Fly.io · by FR · FRPROGRAMITY
+# API en Render (Blueprint) · by FR · FRPROGRAMITY
+# Plan gratis por ahora: la base de datos free se borra a los 30 días y la API se duerme sin tráfico.
 databases:
   - name: shieldscan-db
-    plan: basic-256mb
+    plan: free
 services:
   - type: web
     name: shieldscan-api
+    plan: free
     runtime: docker
     dockerfilePath: backend/Dockerfile
     dockerContext: backend
     healthCheckPath: /health
     envVars:
       - {key: APP_ENV, value: production}
-      - {key: ALLOW_ORIGIN, value: "https://shieldscan.example"}
       - key: DATABASE_URL
         fromDatabase: {name: shieldscan-db, property: connectionString}
-      - {key: RESEND_API_KEY, sync: false}
+      # URL de la web en Firebase (https://<proyecto>.web.app): se escriben en el panel de Render
+      - {key: ALLOW_ORIGIN, sync: false}
+      - {key: APP_URL, sync: false}
+      # Secretos aleatorios generados por Render
+      - {key: IP_HASH_SALT, generateValue: true}
+      - {key: SHIELDSCAN_PRO_KEY, generateValue: true}
+      - {key: SHIELDSCAN_AGENCY_KEY, generateValue: true}
+      # Stripe en MODO TEST: la API rechaza claves sk_live_ mientras esto sea false
+      - {key: STRIPE_ALLOW_LIVE, value: "false"}
       - {key: STRIPE_SECRET_KEY, sync: false}
       - {key: STRIPE_WEBHOOK_SECRET, sync: false}
+      - {key: STRIPE_PRICE_PRO_MONTH, sync: false}
+      - {key: STRIPE_PRICE_PRO_YEAR, sync: false}
+      - {key: STRIPE_PRICE_AGENCY, sync: false}
+      - {key: RESEND_API_KEY, sync: false}

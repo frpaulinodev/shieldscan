@@ -1,6 +1,6 @@
 name: deploy
 on:
-  push: {branches: [main]}
+  # Solo manual: la API se despliega en Render (render.yaml), no en Fly.io
   workflow_dispatch:
     inputs:
       target: {type: choice, options: [staging, production], default: staging}
