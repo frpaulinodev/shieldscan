@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: backend } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with: { go-version-file: backend/go.mod }
       - run: go vet ./... && test -z "$(gofmt -l .)"
@@ -29,7 +29,7 @@ jobs:
         ports: ['5432:5432']
         options: --health-cmd pg_isready --health-interval 5s --health-retries 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-go@v5
         with: { go-version-file: backend/go.mod }
       - run: cd backend && go test -tags integration ./internal/store
@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults: { run: { working-directory: app } }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: subosito/flutter-action@v2
         with: { channel: stable }
       - run: flutter pub get && flutter analyze && flutter test
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: [backend, app]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd e2e && npm install && npx playwright install --with-deps chromium && npx playwright test
